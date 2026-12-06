@@ -221,6 +221,23 @@
     <!--* hier beginnen die Templates  -->
     <!--*-->
 
+    <!-- Template für die   CONTAINER SEARCH AI -->
+    <template id="search-append-template">
+      <div class="container-ai-search">
+        <div class="head-ai-search">
+          <h2>Suchergebnisse</h2>
+          <button class="AI-suche" type="button">
+            <span class="ai-suche-icon">✦</span>
+            <span>AI Suche</span>
+          </button>
+        </div>
+
+        <input class="search-result-title" type="text" aria-label="Suchanfrage für AI" />
+        <div class="search-answer" id="search-answer"></div>
+        <button class="create-event">Event erstellen</button>
+      </div>
+    </template>
+
     <!-- Template für die   PROFIL -->
     <template id="profil-template">
       <div class="profil-container glass">
@@ -472,22 +489,21 @@
     </template>
 
     <!-- Templates SEARCH ERGEBNISSE -->
-    <template id="search-result-template">
-      <button class="search-result">
-        <div class="left-search-result">
-          <p class="search-result-date"></p>
-          <div class="search-result-title"></div>
+    <template id="search-append-template">
+      <div class="container-ai-search">
+        <div class="head-ai-search">
+          <h2>Suchergebnisse</h2>
+          <button class="AI-suche" type="button">
+            <span class="ai-suche-icon">✦</span>
+            <span>AI Suche</span>
+          </button>
         </div>
-        <div class="middle-search-result">
-          <div class="search-result-description"></div>
-        </div>
-        <div class="right-search-result">
-          <div class="search-result-time-start"></div>
-          <div class="search-result-time-end"></div>
-        </div>
-      </button>
-    </template>
 
+        <input class="search-result-title" type="text" />
+        <div class="search-answer"></div>
+        <button class="create-event">Event erstellen</button>
+      </div>
+    </template>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="/static/js/calendar-colors.js"></script>
     <script src="/static/js/main_settings.js"></script>

@@ -15,7 +15,7 @@ async function give_db_Events() {
   return events;
 }
 
-async function ai_search(searchTerm) {
+async function ai_search(titleElement) {
   console.log("AI wurde Aktiviert");
 
   const response = await fetch("/ai-event", {
@@ -24,13 +24,64 @@ async function ai_search(searchTerm) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      text: searchTerm,
+      text: titleElement,
     }),
   });
-
   const data = await response.json();
-
   console.log("Antwort vom Backend:", data);
+  return data;
+}
+
+async function create_search_result(searchTerm) {
+  searchButtonHide();
+
+  const search_append_template = document.getElementById(
+    "search-append-template",
+  );
+
+  const search_append_clone = search_append_template.content.cloneNode(true);
+
+  const titleElement = search_append_clone.querySelector(
+    ".search-result-title",
+  );
+  const Ai_button = search_append_clone.querySelector(".AI-suche");
+  const search_result_title = search_append_clone.querySelector(
+    ".search-result-title",
+  );
+  const search_answer = search_append_clone.querySelector(".search-answer");
+  Ai_button.addEventListener("click", async () => {
+    const text = titleElement.value;
+
+    search_answer.textContent = "AI arbeitet...";
+    try {
+      const data = await ai_search(text);
+      const eventData =
+        typeof data.message === "string"
+          ? JSON.parse(data.message)
+          : data.message;
+
+      search_answer.textContent = data.textContent = `
+        Titel: ${eventData.title}
+        Wochentag: ${eventData.weekday}
+        Beginn: ${eventData.start_time}
+        Ende: ${eventData.end_time ?? "Nicht angegeben"}
+        Wiederholung: ${eventData.repeat}
+        Ganztägig: ${eventData.hole_day ? "Ja" : "Nein"}
+        Beschreibung: ${eventData.content ?? "Keine"}
+        Ort: ${eventData.place ?? "Nicht angegeben"}
+      `;
+      const create_event = search_append_clone.querySelector(".create-event");
+      create_event.addEventListener("click", async () => {});
+    } catch (error) {
+      console.error("AI-Fehler:", error);
+      search_answer.textContent = "Fehler bei der AI-Suche";
+    }
+  });
+
+  titleElement.value = searchTerm || "Keine Eingabe";
+
+  document.body.appendChild(search_append_clone);
+  search_append.classList.add("search-append-out");
 }
 
 async function find_search() {
@@ -152,10 +203,11 @@ async function find_search() {
     button_ai.innerHTML =
       "<p>Kalender AI</p>  <p>„Soll ich daraus einen Termin machen?“</p> ";
     search_append_container.appendChild(button_ai);
+    search_append_container.style.height = "auto";
     button_ai.classList.add("button-ai");
 
     button_ai.addEventListener("click", () => {
-      ai_search(searchTerm);
+      create_search_result(searchTerm);
     });
   }
 }

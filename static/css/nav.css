@@ -316,6 +316,95 @@ hr {
   margin: 0;
 }
 
+.container-ai-search {
+  position: fixed;
+  top: 400px;
+  left: 70%;
+  transform: translate(-50%, -50%);
+
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  width: min(560px, 90vw);
+  min-height: 280px;
+  height: auto;
+  box-sizing: border-box;
+
+  padding: 24px;
+  border-radius: 22px;
+  z-index: 9999;
+
+  background: linear-gradient(
+    145deg,
+    rgba(39, 35, 62, 0.96),
+    rgba(20, 20, 37, 0.97)
+  );
+
+  border: 1px solid rgba(156, 119, 255, 0.35);
+
+  backdrop-filter: blur(24px);
+
+  box-shadow:
+    0 20px 70px rgba(0, 0, 0, 0.4),
+    0 0 30px rgba(123, 74, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Kopfbereich */
+.head-ai-search {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+}
+
+.head-ai-search h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 700;
+  color: white;
+}
+
+/* Suchfeld */
+.container-ai-search > textarea {
+  width: 100%;
+  min-height: 90px;
+  box-sizing: border-box;
+  resize: vertical;
+
+  margin: 0;
+  padding: 14px 16px;
+
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+
+  background: rgba(255, 255, 255, 0.04);
+  color: white;
+
+  font-family: "Roboto", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+
+  outline: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.container-ai-search > textarea:focus {
+  border-color: rgba(145, 105, 255, 0.7);
+
+  box-shadow: 0 0 0 3px rgba(145, 105, 255, 0.1);
+}
+
+/* Ergebnisbereich */
+.container-ai-search .search-results {
+  flex: 1;
+  min-height: 50px;
+}
+
 /** Next and bevor button **/
 
 .under-nav {

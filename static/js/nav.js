@@ -130,6 +130,14 @@ viewButtons.forEach((btn) => {
   btn.addEventListener("click", () => moveViewContent(btn));
 });
 
+window.addEventListener("resize", () => {
+  console.log("Fenstergröße hat sich verändert!");
+  moveViewContent(month_view);
+
+  console.log(window.innerWidth);
+  console.log(window.innerHeight);
+});
+
 const add_Event_btn = document.getElementById("add-Event");
 const append_Event = document.getElementById("append-Event");
 const More_Envent_Info = document.getElementById("More-Envent-Info");
@@ -383,6 +391,7 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
+  moveViewContent(month_view);
   const heute = new Date();
   //const heute = new Date("2026-10-31");
 

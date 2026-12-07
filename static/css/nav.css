@@ -51,13 +51,18 @@ nav button > img {
 .calender-look {
   isolation: isolate;
   position: relative;
+  z-index: 10;
   font-family: "Oswald", sans-serif;
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
 
-  background-color: var(--border);
   padding: 8px 10px;
   border-radius: 25px;
+  background-color: var(--border);
+
+  /* vorhandene Regeln beibehalten */
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .calender-look > button {
@@ -411,6 +416,7 @@ hr {
   z-index: 10;
   justify-content: space-between;
   align-items: center;
+  flex-direction: row;
 
   background: transparent;
 
@@ -421,8 +427,6 @@ hr {
   z-index: 10;
 
   display: flex;
-  justify-content: space-between;
-  align-items: center;
   padding: 10px 20px;
 
   backdrop-filter: blur(10px);
@@ -587,4 +591,23 @@ hr {
 .app-layout {
   display: flex;
   min-height: 100vh;
+}
+
+/*!   Bildschirm Größe ändern   */
+
+@media (max-width: 1040px) {
+  /* CSS-Regeln für Displays mit höchstens 100px Breite */
+  .profile-name {
+    /* Beispiel */
+    display: none;
+  }
+
+  .calender-look {
+    min-width: 350px;
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    margin-bottom: 10px;
+    transform: translateX(-50%);
+  }
 }

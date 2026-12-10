@@ -53,8 +53,10 @@ function updateMonthTitle(jahr, month) {
     "Dezember",
   ];
 
-  const monthName = document.querySelector(".month-name");
-  typeText(monthName, `${monthNames[month - 1]} ${JAHR}`);
+  //!typeText(monthName, `${monthNames[month - 1]} ${JAHR}`);
+
+  //? Typewriter effect for month and year
+  //? Aktuelliesieren Datum
   //monthName.textContent = `${monthNames[month - 1]} ${JAHR}`;
 }
 
@@ -209,27 +211,34 @@ const monthNames = [
 
 const monthScroll = document.getElementById("month-scroll");
 
-monthNames.forEach((name, index) => {
-  const option = document.createElement("button");
-  option.className = "month-option";
-  option.textContent = name;
+function createMonthOptions() {
+  monthNames.forEach((name, index) => {
+    const option = document.createElement("button");
+    option.className = "month-option";
+    option.textContent = name;
 
-  option.addEventListener("click", async () => {
-    monthScroll.querySelector(".active")?.classList.remove("active");
+    option.dataset.month = (index % 12) + 1;
 
-    option.classList.add("active");
+    option.addEventListener("click", async () => {
+      monthScroll.querySelector(".active")?.classList.remove("active");
 
-    // JavaScript-Monate zählen von 0 bis 11.
-    const selectedMonth = index + 1;
-    MONAT = index + 1; // MONAT zählt von 1 bis 12
-    updateMonthTitle(JAHR, MONAT);
-    await create_calender_day();
+      option.classList.add("active");
 
-    console.log("Ausgewählter Monat:", selectedMonth, name);
+      // JavaScript-Monate zählen von 0 bis 11.
+      const selectedMonth = index + 1;
+      MONAT = index + 1; // MONAT zählt von 1 bis 12
+      updateMonthTitle(JAHR, MONAT);
+      await create_calender_day();
+
+      console.log("Ausgewählter Monat:", selectedMonth, name);
+    });
+
+    monthScroll.appendChild(option);
   });
-
-  monthScroll.appendChild(option);
-});
+}
+for (let i = 0; i < 3; i++) {
+  createMonthOptions();
+}
 
 let scrollTimer;
 

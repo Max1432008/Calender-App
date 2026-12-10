@@ -406,7 +406,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     kalenderContainer.scrollTo({
       left: 520,
-      top: kalenderContainer.scrollHeight,
+      top: kalenderContainer.scrollHeight + 1,
       behavior: "instant",
     });
     console.log({

@@ -6,6 +6,8 @@ nav {
   padding: 10px;
   margin-top: -15px;
   border-radius: 10px;
+  backdrop-filter: blur(10px);
+  z-index: 10;
 
   position: relative;
 }
@@ -56,9 +58,9 @@ nav button > img {
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
 
-  padding: 8px 10px;
-  border-radius: 25px;
-  background-color: var(--border);
+  padding: 6px 10px;
+  border-radius: 40px;
+  background: var(--glass-bg);
 
   /* vorhandene Regeln beibehalten */
   -webkit-backdrop-filter: blur(8px);
@@ -89,7 +91,7 @@ nav button > img {
     0 5px 20px rgba(0, 0, 0, 0.2),
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
 
-  border-radius: 20px;
+  border-radius: 30px;
   padding: 2px;
   transition:
     left 0.3s ease,
@@ -422,6 +424,7 @@ hr {
 
   margin-bottom: -80px;
   position: sticky;
+  isolation: isolate;
   top: 0;
   left: 0;
   z-index: 10;
@@ -429,12 +432,28 @@ hr {
   display: flex;
   padding: 10px 20px;
 
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 
   transition:
     border-color 0.2s ease,
     background 0.2s ease;
+}
+
+.under-nav::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 36px;
+  pointer-events: none;
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  -webkit-mask-image: linear-gradient(to bottom, black, transparent);
+  mask-image: linear-gradient(to bottom, black, transparent);
 }
 
 .nav-buttons {
@@ -614,10 +633,21 @@ hr {
 
 /*!   Month- scroll   */
 
+.month-scroll-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  border-radius: 16px;
+
+  /* Diese beiden Zeilen entfernen, falls dort ein eigener Blur entsteht: */
+  /* backdrop-filter: blur(12px); */
+  /* -webkit-backdrop-filter: blur(12px); */
+}
+
 .month-scroll,
 .year-scroll {
   flex-direction: column;
-  width: 100px;
   height: 60px;
   overflow-y: hidden;
   overflow-x: hidden;
@@ -631,10 +661,12 @@ hr {
   scroll-behavior: smooth;
 }
 
-.month-scroll-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.month-scroll {
+  width: 160px;
+}
+
+.year-scroll {
+  width: 80px;
 }
 
 .month-option,
@@ -646,10 +678,17 @@ hr {
   background: transparent;
   color: white;
   text-align: center;
-  font-size: 1.5rem;
+  font-size: 2rem;
   font-weight: 600;
 
   cursor: pointer;
   height: 60px;
   scroll-snap-align: center;
+}
+
+.month-option:hover,
+.year-option:hover {
+  border-radius: 8px;
+  background-color: var(--surface-hover);
+  transition: background-color 0.2s ease-in-out;
 }

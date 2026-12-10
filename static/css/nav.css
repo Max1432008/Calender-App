@@ -614,7 +614,8 @@ hr {
 
 /*!   Month- scroll   */
 
-.month-scroll {
+.month-scroll,
+.year-scroll {
   flex-direction: column;
   width: 100px;
   height: 60px;
@@ -636,7 +637,8 @@ hr {
   align-items: center;
 }
 
-.month-option {
+.month-option,
+.year-option {
   display: block;
   width: 100%;
   border: 0;

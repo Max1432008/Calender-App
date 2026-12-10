@@ -7,11 +7,9 @@ async function get_color(calendarId) {
   }
 
   const data = await response.json();
-  console.log(calendarId, "Kalender ID");
   const kalender = data.message.find(
     (kalender) => String(kalender.id) === String(calendarId),
   );
-  console.log("Gefundener Kalender:", kalender);
 
   return kalender;
 }
@@ -29,9 +27,6 @@ async function upload_kalender_typen() {
   }
 
   const data_event = await response.json();
-
-  console.log("ANTWORT VON /get-event-typen:", data_event);
-  console.log("MESSAGE:", data_event.message);
 
   if (!Array.isArray(data_event.message)) {
     console.error("/get-event-typen liefert kein Array:", data_event);
@@ -140,14 +135,6 @@ async function createEvent(container, Events) {
     (color) => color.name.trim() === (kalender?.color ?? "").trim(),
   );
 
-  console.log(
-    "Event:",
-    Events.id,
-    "Kalenderfarbe:",
-    kalender?.color,
-    "Gefundene Farbe:",
-    farbe,
-  );
   if (farbe) {
     eventColorElement.style.background = `var(${farbe.var})`;
   }

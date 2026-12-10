@@ -2,9 +2,35 @@ const form = document.getElementById("registerForm");
 const registerForm = document.getElementById("registerForm");
 const message = document.getElementById("message");
 const message_register = document.getElementById("message-register");
+const login_button = document.getElementById("login-button");
+const login_btn_pos = document.querySelector(".btn-pos");
+const loading_circle = document.getElementById("login-loader");
+
+function loading_animation() {
+  //login_button.style.display = "none";
+  login_button.hidden = true;
+  loading_circle.hidden = false;
+}
+
+async function showStartButton() {
+  login_button.hidden = false;
+  loading_circle.hidden = true;
+  message.innerText = "";
+
+  login_button.innerText = "Zur Startseite";
+  login_button.classList.add("home-page-style");
+
+  login_button.addEventListener("click", () => {
+    console.log("WEiter gehts");
+    window.location.href = "/month-look";
+  });
+}
 
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
+
+  loading_animation();
+
   const username = document.getElementById("username").value;
   const eMail = document.getElementById("email").value;
   const password = document.getElementById("password").value;
@@ -17,9 +43,11 @@ loginForm.addEventListener("submit", async (e) => {
 
   const data = await response.json();
   if (data.success) {
-    window.location.href = "/month-look";
+    showStartButton();
   } else {
     message.textContent = data.error;
+    login_button.hidden = false;
+    loading_circle.hidden = true;
   }
 });
 

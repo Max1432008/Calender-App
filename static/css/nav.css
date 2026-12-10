@@ -611,3 +611,43 @@ hr {
     transform: translateX(-50%);
   }
 }
+
+/*!   Month- scroll   */
+
+.month-scroll {
+  flex-direction: column;
+  width: 100px;
+  height: 60px;
+  overflow-y: hidden;
+  overflow-x: hidden;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  font-size: 60px;
+
+  overflow-y: auto;
+
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+.month-scroll-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.month-option {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+
+  cursor: pointer;
+  height: 60px;
+  scroll-snap-align: center;
+}

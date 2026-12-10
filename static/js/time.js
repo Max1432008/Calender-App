@@ -189,3 +189,77 @@ todayButton.addEventListener("click", () => {
 
   today_month();
 });
+
+const monthNames = [
+  "Januar",
+  "Februar",
+  "März",
+  "April",
+  "Mai",
+  "Juni",
+  "Juli",
+  "August",
+  "September",
+  "Oktober",
+  "November",
+  "Dezember",
+];
+
+const monthScroll = document.getElementById("month-scroll");
+
+monthNames.forEach((name, index) => {
+  const option = document.createElement("button");
+  option.className = "month-option";
+  option.textContent = name;
+
+  option.addEventListener("click", async () => {
+    monthScroll.querySelector(".active")?.classList.remove("active");
+
+    option.classList.add("active");
+
+    // JavaScript-Monate zählen von 0 bis 11.
+    const selectedMonth = index + 1;
+    MONAT = index + 1; // MONAT zählt von 1 bis 12
+    updateMonthTitle(JAHR, MONAT);
+    await create_calender_day();
+
+    console.log("Ausgewählter Monat:", selectedMonth, name);
+  });
+
+  monthScroll.appendChild(option);
+});
+
+let scrollTimer;
+
+monthScroll.addEventListener("scroll", () => {
+  clearTimeout(scrollTimer);
+
+  // Kurz warten, bis das Scrollen eingerastet ist
+  scrollTimer = setTimeout(() => {
+    const feldMitte =
+      monthScroll.getBoundingClientRect().top + monthScroll.clientHeight / 2;
+
+    let besterMonat = null;
+    let kleinsterAbstand = Infinity;
+
+    monthScroll.querySelectorAll(".month-option").forEach((monat, index) => {
+      const monatMitte =
+        monat.getBoundingClientRect().top + monat.offsetHeight / 2;
+      const abstand = Math.abs(feldMitte - monatMitte);
+
+      if (abstand < kleinsterAbstand) {
+        kleinsterAbstand = abstand;
+        besterMonat = { element: monat, index };
+      }
+    });
+
+    if (besterMonat) {
+      monthScroll.querySelector(".active")?.classList.remove("active");
+
+      besterMonat.element.classList.add("active");
+
+      const selectedMonth = besterMonat.index + 1;
+      console.log("Ausgewählter Monat:", selectedMonth);
+    }
+  }, 100);
+});

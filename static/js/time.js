@@ -143,6 +143,7 @@ async function next_month() {
     JAHR += 1;
   }
   updateMonthTitle(JAHR, MONAT);
+  current_YEAR_and_MONTH(JAHR, MONAT);
   await create_calender_day();
 }
 
@@ -152,6 +153,7 @@ async function prev_month() {
     MONAT = 12;
     JAHR -= 1;
   }
+  current_YEAR_and_MONTH(JAHR, MONAT);
   updateMonthTitle(JAHR, MONAT);
   await create_calender_day();
 }
@@ -167,6 +169,8 @@ async function today_month() {
   JAHR = aktuellesJahr;
   console.log(aktuellerMonat);
   console.log(aktuellesJahr);
+
+  current_YEAR_and_MONTH(JAHR, MONAT);
   updateMonthTitle(JAHR, MONAT);
   await create_calender_day();
 }
@@ -349,20 +353,33 @@ yearScroll.addEventListener("scroll", () => {
 
 //*!     Scroll to current year and month       */
 
-const zielJahr = new Date().getFullYear(); // Das Jahr, das du scrollen möchtest
-const jahrElement = [...yearScroll.children].find(
-  (element) => Number(element.textContent) === zielJahr,
-);
+function current_YEAR_and_MONTH(correct_year, correct_monat) {
+  // correct_year and correct_monat are already the calendar's selected values.
+  const zielJahr = Number(correct_year);
+  const jahrElement = [...yearScroll.children].find(
+    (element) => Number(element.textContent) === zielJahr,
+  );
 
-jahrElement?.scrollIntoView({
-  block: "center",
-  behavior: "smooth",
-});
+  if (jahrElement) {
+    yearScroll.querySelector(".active")?.classList.remove("active");
+    jahrElement.classList.add("active");
+    jahrElement.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
 
-const aktuellerMonatIndex = new Date().getMonth(); // 0 bis 11
-const monatElement = monthScroll.children[aktuellerMonatIndex];
+  // Months are rendered three times to make the scroll picker loop. Select
+  // the middle copy so scrolling remains possible in both directions.
+  const monatIndex = 12 + Number(correct_monat) - 1;
+  const monatElement = monthScroll.children[monatIndex];
 
-monatElement?.scrollIntoView({
-  block: "center",
-  behavior: "smooth",
+  if (monatElement) {
+    monthScroll.querySelector(".active")?.classList.remove("active");
+    monatElement.classList.add("active");
+    monatElement.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const month_view = document.getElementById("month-view");
+  moveViewContent(month_view);
+  current_YEAR_and_MONTH(JAHR, MONAT);
 });

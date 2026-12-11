@@ -32,6 +32,49 @@ async function ai_search(titleElement) {
   return data;
 }
 
+function append_Event_search(eventData) {
+  window.alert("Event wird erstellt: " + JSON.stringify(eventData));
+  const template = document.getElementById("More-Envent-Info");
+  if (!template) {
+    console.error("Template #More-Envent-Info wurde nicht gefunden");
+    return;
+  }
+
+  const clone = template.content.cloneNode(true);
+  const popup = clone.querySelector("#more-calender-day");
+  if (!popup) {
+    console.error("Popup #more-calender-day fehlt im Template");
+    return;
+  }
+
+  const deleteButton = clone.querySelector(".delete-sheet-btn");
+  if (deleteButton) deleteButton.style.opacity = "0";
+
+  popup.style.display = "block";
+  popup.style.opacity = "1";
+
+  // Felder im geklonten Popup mit eventData befüllen
+  popup.querySelector(".title-input").value = eventData.title ?? "";
+  popup.querySelector(".place-input").value = eventData.place ?? "";
+  popup.querySelector(".time-start-input").value = eventData.start_time ?? "";
+  popup.querySelector(".time-end-input").value = eventData.end_time ?? "";
+  popup.querySelector(".repeat-select").value = eventData.repeat ?? "";
+  popup.querySelector(".hole-day-checkbox").checked =
+    eventData.hole_day ?? false;
+  popup.querySelector(".textarea-more").value = eventData.content ?? "";
+  popup.querySelector(".place-input").value = eventData.place ?? "";
+
+  document.querySelectorAll("#more-calender-day").forEach((el) => el.remove());
+
+  document.body.appendChild(clone);
+
+  const insertedPopup = document.getElementById("more-calender-day");
+  insertedPopup.classList.add("search-event-popup");
+
+  // Hier eine Funktion verwenden, die das Formular für Bearbeitung
+  // oder Bestätigung vorbereitet und eventData übernimmt.
+}
+
 async function create_search_result(searchTerm) {
   searchButtonHide();
 
@@ -49,6 +92,8 @@ async function create_search_result(searchTerm) {
     ".search-result-title",
   );
   const search_answer = search_append_clone.querySelector(".search-answer");
+  const create_event = search_append_clone.querySelector(".create-event");
+
   Ai_button.addEventListener("click", async () => {
     const text = titleElement.value;
 
@@ -70,8 +115,10 @@ async function create_search_result(searchTerm) {
         Beschreibung: ${eventData.content ?? "Keine"}
         Ort: ${eventData.place ?? "Nicht angegeben"}
       `;
-      const create_event = search_append_clone.querySelector(".create-event");
-      create_event.addEventListener("click", async () => {});
+      create_event.addEventListener("click", async (event) => {
+        event.stopPropagation();
+        append_Event_search(eventData);
+      });
     } catch (error) {
       console.error("AI-Fehler:", error);
       search_answer.textContent = "Fehler bei der AI-Suche";

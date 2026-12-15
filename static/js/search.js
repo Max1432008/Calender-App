@@ -6,6 +6,27 @@ const search_append_container = document.getElementById(
   "search-append-container",
 );
 
+function dateForWeekday(weekday) {
+  const weekdays = {
+    sonntag: 0,
+    montag: 1,
+    dienstag: 2,
+    mittwoch: 3,
+    donnerstag: 4,
+    freitag: 5,
+    samstag: 6,
+  };
+  const targetDay = weekdays[weekday?.trim().toLowerCase()];
+  if (targetDay === undefined) return null;
+
+  const date = new Date();
+  date.setDate(date.getDate() + ((targetDay - date.getDay() + 7) % 7));
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 function positionSearchAppend() {
   const rect = searchInput.getBoundingClientRect();
   search_append.style.top = `${rect.bottom + 8}px`;
@@ -39,7 +60,6 @@ async function ai_search(titleElement) {
 }
 
 function append_Event_search(eventData) {
-  window.alert("Event wird erstellt: " + JSON.stringify(eventData));
   const template = document.getElementById("More-Envent-Info");
   if (!template) {
     console.error("Template #More-Envent-Info wurde nicht gefunden");
@@ -59,26 +79,38 @@ function append_Event_search(eventData) {
   popup.style.display = "block";
   popup.style.opacity = "1";
 
-  // Felder im geklonten Popup mit eventData befüllen
-  popup.querySelector(".title-input").value = eventData.title ?? "";
-  popup.querySelector(".place-input").value = eventData.place ?? "";
-  popup.querySelector(".time-start-input").value = eventData.start_time ?? "";
-  popup.querySelector(".time-end-input").value = eventData.end_time ?? "";
-  popup.querySelector(".repeat-select").value = eventData.repeat ?? "";
-  popup.querySelector(".hole-day-checkbox").checked =
-    eventData.hole_day ?? false;
-  popup.querySelector(".textarea-more").value = eventData.content ?? "";
-  popup.querySelector(".place-input").value = eventData.place ?? "";
-
   document.querySelectorAll("#more-calender-day").forEach((el) => el.remove());
 
   document.body.appendChild(clone);
 
   const insertedPopup = document.getElementById("more-calender-day");
   insertedPopup.classList.add("search-event-popup");
+  if (typeof select_sheet_create !== "function") {
+    console.error("Die Formular-Aktionen select_sheet_create fehlen.");
+    return;
+  }
 
-  // Hier eine Funktion verwenden, die das Formular für Bearbeitung
-  // oder Bestätigung vorbereitet und eventData übernimmt.
+  // Bindet Kalenderauswahl, Schließen und Speichern für ein neues Event.
+  select_sheet_create(insertedPopup, append_Event);
+
+  // Formular nach der Initialisierung mit den KI-Daten befüllen.
+  insertedPopup.querySelector(".title-input").value = eventData.title ?? "";
+  insertedPopup.querySelector(".place-input").value = eventData.place ?? "";
+  insertedPopup.querySelector(".time-start-input").value =
+    eventData.start_time ?? "";
+  insertedPopup.querySelector(".time-end-input").value =
+    eventData.end_time ?? "";
+  const aiDate = dateForWeekday(eventData.weekday);
+  if (aiDate) {
+    insertedPopup.querySelector(".day-start-input").value = aiDate;
+    insertedPopup.querySelector(".day-end-input").value = aiDate;
+  }
+  insertedPopup.querySelector(".repeat-select").value =
+    eventData.repeat ?? "Nie";
+  insertedPopup.querySelector(".hole-day-checkbox").checked =
+    eventData.hole_day ?? false;
+  insertedPopup.querySelector(".textarea-more").value =
+    eventData.content ?? "";
 }
 
 async function create_search_result(searchTerm) {

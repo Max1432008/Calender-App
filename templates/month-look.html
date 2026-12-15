@@ -169,7 +169,7 @@
                 type="search"
                 placeholder="Suche..."
               />
-              <div id="search-append">
+              <div id="search-append" class="glass">
                 <div id="search-append-container"></div>
               </div>
             </div>
@@ -221,6 +221,23 @@
     <!--*-->
 
     <!-- Template für die   CONTAINER SEARCH AI -->
+
+    <template id="search-result-template">
+      <button class="search-result" type="button">
+        <div class="colom-derection">
+          <p class="search-result-title"></p>
+          <div class="row-derection">
+            <span class="search-result-description"></span>
+            <span class="search-result-date"></span>
+            <div class="time-derection">
+              <span class="search-result-time-start"></span>
+              <span class="search-result-time-end"></span>
+            </div>
+          </div>
+        </div>
+      </button>
+    </template>
+
     <template id="search-append-template">
       <div class="container-ai-search">
         <div class="head-ai-search">

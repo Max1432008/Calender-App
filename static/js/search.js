@@ -6,6 +6,12 @@ const search_append_container = document.getElementById(
   "search-append-container",
 );
 
+function positionSearchAppend() {
+  const rect = searchInput.getBoundingClientRect();
+  search_append.style.top = `${rect.bottom + 8}px`;
+  search_append.style.left = `${rect.left - 50}px`;
+}
+
 // --- Sichtbarkeit des Such-Buttons ---
 
 async function give_db_Events() {
@@ -132,6 +138,11 @@ async function create_search_result(searchTerm) {
 }
 
 async function find_search() {
+  // Keep the dropdown outside nav, whose backdrop-filter creates a backdrop root.
+  document.body.appendChild(search_append);
+  search_append.classList.add("glass");
+  positionSearchAppend();
+
   const searchTerm = searchInput.value.trim();
   if (searchTerm === "") {
     search_append_container.innerHTML = "";
@@ -179,7 +190,7 @@ async function find_search() {
       foundEvent = true;
       const timeStart = event.day_start.split("T")[1].slice(0, 5);
       const timeEnd = event.day_end.split("T")[1].slice(0, 5);
-      const date = event.day_start.split("T")[0];
+      const date = event.day_start.split("T")[0].replace(/^20/, "");
 
       titleElement.textContent = event.title;
       if (eventDescription.includes(searchTerm.toLowerCase())) {
@@ -190,11 +201,7 @@ async function find_search() {
           .join(" ");
         descriptionElement.textContent = eventContent;
       } else {
-        const eventPlace = event.place
-          .toLowerCase()
-          .split(" ")
-          .slice(0, 5)
-          .join(" ");
+        const eventPlace = event.place.split(" ").slice(0, 3).join(" ");
         descriptionElement.textContent = eventPlace;
       }
       dateElement.textContent = date;
@@ -212,6 +219,7 @@ async function find_search() {
           MONAT = Number(month);
           updateMonthTitle(JAHR, MONAT);
           await create_calender_day();
+          current_YEAR_and_MONTH(JAHR, MONAT);
         }
 
         const gefundenesEvent = events.find(
@@ -303,6 +311,9 @@ searchInput.addEventListener("focus", () => {
     find_search();
   }
 });
+
+window.addEventListener("resize", positionSearchAppend);
+window.addEventListener("scroll", positionSearchAppend, true);
 
 searchInput.addEventListener("input", () => {
   searchButtonClickAnimation();

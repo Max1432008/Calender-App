@@ -127,7 +127,8 @@
 [data-theme="dark"] {
   --background: linear-gradient(135deg, #0b0d18, #0f111f);
 
-  --surface: #15171f;
+  --surface: #15171fb4;
+  --surface-hove-appropriate: #1b1e2cb4;
   --surface-hover: rgba(255, 255, 255, 0.15);
 
   --text-for-blur-bg: #e9e8e8;

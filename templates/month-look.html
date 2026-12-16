@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="/static/css/color.css" />
     <link rel="stylesheet" href="/static/css/month-look.css" />
     <link rel="stylesheet" href="/static/css/nav.css" />
+    <link rel="stylesheet" href="/static/css/message-bar.css" />
     <link rel="stylesheet" href="/static/css/sidebar.css" />
     <link rel="stylesheet" href="/static/css/profil.css" />
 
@@ -33,6 +34,24 @@
   </head>
   <body>
     <div class="app-layout">
+      <aside class="message-bar sidebar" id="message-bar">
+        <div class="sidebar-section">
+          <h3>Message</h3>
+          <div class="notification">
+            <div class="avatar"></div>
+
+            <h2>Helferfest SPO</h2>
+
+            <p class="description">
+              Zu „THW - Ralf“ hinzugefügt von Oldehus Ralf
+            </p>
+
+            <p class="date">Sa. 23. Jan. um 18:00 Uhr</p>
+
+            <button id="check-new-event">OK</button>
+          </div>
+        </div>
+      </aside>
       <aside class="sidebar" id="Kalender-sidbar">
         <div class="sidebar-section">
           <h3>Navigation</h3>
@@ -144,7 +163,7 @@
             <button id="Kalender-siebar-btn">
               <img src="/static/img/calender.svg" alt="" />
             </button>
-            <button>
+            <button id="message-bar-btn">
               <img src="/static/img/tray-box.svg" alt="" />
             </button>
             <button id="add-Event">
@@ -539,6 +558,7 @@
     <script src="/static/js/create_kard.js"></script>
     <script src="/static/js/nav-month.js"></script>
     <script src="/static/js/profil.js"></script>
+    <script src="/static/js/message-bar.js"></script>
     <script src="/static/js/Kalender-sidbar.js"></script>
     <script src="/static/js/push.js"></script>
   </body>

@@ -3,25 +3,30 @@ const Kalender_siedbar = document.getElementById("Kalender-sidbar");
 let sidebar_out;
 
 // Siebar aufahren
-function Sidbar_out() {
+function Sidbar_out_funk() {
   Kalender_siedbar.classList.add("sidebar-out");
   Kalender_siedbar.classList.remove("sidebar-in");
   localStorage.setItem("sidebar_out", "true");
+
+  //  message_bar ausfahren
+  message_bar.classList.add("sidebar-in");
+  message_bar.classList.remove("sidebar-out");
+  localStorage.setItem("message_bar_out", "false");
 }
 
 // Siebar enfahren
-function Seibar_in() {
+function Sibar_in_funk() {
   Kalender_siedbar.classList.add("sidebar-in");
   Kalender_siedbar.classList.remove("sidebar-out");
   localStorage.setItem("sidebar_out", "false");
 }
 
 siebar_btn.addEventListener("click", () => {
-  sidebar_out = sidebar_out ? false : true;
+  sidebar_out = !Kalender_siedbar.classList.contains("sidebar-out");
   if (sidebar_out) {
-    Sidbar_out();
+    Sidbar_out_funk();
   } else {
-    Seibar_in();
+    Sibar_in_funk();
   }
   console.log("sidebar_out:", sidebar_out);
 });
@@ -473,9 +478,9 @@ document.addEventListener("DOMContentLoaded", () => {
   if (sidebarOut === "true") {
     sidebar_out = true;
     hidden_sheet(sheet_append, sheet);
-    Sidbar_out();
+    Sidbar_out_funk();
   } else {
     sidebar_out = false;
-    Seibar_in();
+    Sibar_in_funk();
   }
 });

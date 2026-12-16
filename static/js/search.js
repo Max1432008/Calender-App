@@ -6,6 +6,33 @@ const search_append_container = document.getElementById(
   "search-append-container",
 );
 
+function dateForWeekday(weekday) {
+  const weekdays = {
+    sonntag: 0,
+    montag: 1,
+    dienstag: 2,
+    mittwoch: 3,
+    donnerstag: 4,
+    freitag: 5,
+    samstag: 6,
+  };
+  const targetDay = weekdays[weekday?.trim().toLowerCase()];
+  if (targetDay === undefined) return null;
+
+  const date = new Date();
+  date.setDate(date.getDate() + ((targetDay - date.getDay() + 7) % 7));
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function positionSearchAppend() {
+  const rect = searchInput.getBoundingClientRect();
+  search_append.style.top = `${rect.bottom + 8}px`;
+  search_append.style.left = `${rect.left - 50}px`;
+}
+
 // --- Sichtbarkeit des Such-Buttons ---
 
 async function give_db_Events() {
@@ -32,6 +59,60 @@ async function ai_search(titleElement) {
   return data;
 }
 
+function append_Event_search(eventData) {
+  const template = document.getElementById("More-Envent-Info");
+  if (!template) {
+    console.error("Template #More-Envent-Info wurde nicht gefunden");
+    return;
+  }
+
+  const clone = template.content.cloneNode(true);
+  const popup = clone.querySelector("#more-calender-day");
+  if (!popup) {
+    console.error("Popup #more-calender-day fehlt im Template");
+    return;
+  }
+
+  const deleteButton = clone.querySelector(".delete-sheet-btn");
+  if (deleteButton) deleteButton.style.opacity = "0";
+
+  popup.style.display = "block";
+  popup.style.opacity = "1";
+
+  document.querySelectorAll("#more-calender-day").forEach((el) => el.remove());
+
+  document.body.appendChild(clone);
+
+  const insertedPopup = document.getElementById("more-calender-day");
+  insertedPopup.classList.add("search-event-popup");
+  if (typeof select_sheet_create !== "function") {
+    console.error("Die Formular-Aktionen select_sheet_create fehlen.");
+    return;
+  }
+
+  // Bindet Kalenderauswahl, Schließen und Speichern für ein neues Event.
+  select_sheet_create(insertedPopup, append_Event);
+
+  // Formular nach der Initialisierung mit den KI-Daten befüllen.
+  insertedPopup.querySelector(".title-input").value = eventData.title ?? "";
+  insertedPopup.querySelector(".place-input").value = eventData.place ?? "";
+  insertedPopup.querySelector(".time-start-input").value =
+    eventData.start_time ?? "";
+  insertedPopup.querySelector(".time-end-input").value =
+    eventData.end_time ?? "";
+  const aiDate = dateForWeekday(eventData.weekday);
+  if (aiDate) {
+    insertedPopup.querySelector(".day-start-input").value = aiDate;
+    insertedPopup.querySelector(".day-end-input").value = aiDate;
+  }
+  insertedPopup.querySelector(".repeat-select").value =
+    eventData.repeat ?? "Nie";
+  insertedPopup.querySelector(".hole-day-checkbox").checked =
+    eventData.hole_day ?? false;
+  insertedPopup.querySelector(".textarea-more").value =
+    eventData.content ?? "";
+}
+
 async function create_search_result(searchTerm) {
   searchButtonHide();
 
@@ -49,6 +130,8 @@ async function create_search_result(searchTerm) {
     ".search-result-title",
   );
   const search_answer = search_append_clone.querySelector(".search-answer");
+  const create_event = search_append_clone.querySelector(".create-event");
+
   Ai_button.addEventListener("click", async () => {
     const text = titleElement.value;
 
@@ -70,8 +153,10 @@ async function create_search_result(searchTerm) {
         Beschreibung: ${eventData.content ?? "Keine"}
         Ort: ${eventData.place ?? "Nicht angegeben"}
       `;
-      const create_event = search_append_clone.querySelector(".create-event");
-      create_event.addEventListener("click", async () => {});
+      create_event.addEventListener("click", async (event) => {
+        event.stopPropagation();
+        append_Event_search(eventData);
+      });
     } catch (error) {
       console.error("AI-Fehler:", error);
       search_answer.textContent = "Fehler bei der AI-Suche";
@@ -85,6 +170,11 @@ async function create_search_result(searchTerm) {
 }
 
 async function find_search() {
+  // Keep the dropdown outside nav, whose backdrop-filter creates a backdrop root.
+  document.body.appendChild(search_append);
+  search_append.classList.add("glass");
+  positionSearchAppend();
+
   const searchTerm = searchInput.value.trim();
   if (searchTerm === "") {
     search_append_container.innerHTML = "";
@@ -132,7 +222,7 @@ async function find_search() {
       foundEvent = true;
       const timeStart = event.day_start.split("T")[1].slice(0, 5);
       const timeEnd = event.day_end.split("T")[1].slice(0, 5);
-      const date = event.day_start.split("T")[0];
+      const date = event.day_start.split("T")[0].replace(/^20/, "");
 
       titleElement.textContent = event.title;
       if (eventDescription.includes(searchTerm.toLowerCase())) {
@@ -143,11 +233,7 @@ async function find_search() {
           .join(" ");
         descriptionElement.textContent = eventContent;
       } else {
-        const eventPlace = event.place
-          .toLowerCase()
-          .split(" ")
-          .slice(0, 5)
-          .join(" ");
+        const eventPlace = event.place.split(" ").slice(0, 3).join(" ");
         descriptionElement.textContent = eventPlace;
       }
       dateElement.textContent = date;
@@ -165,6 +251,7 @@ async function find_search() {
           MONAT = Number(month);
           updateMonthTitle(JAHR, MONAT);
           await create_calender_day();
+          current_YEAR_and_MONTH(JAHR, MONAT);
         }
 
         const gefundenesEvent = events.find(
@@ -256,6 +343,9 @@ searchInput.addEventListener("focus", () => {
     find_search();
   }
 });
+
+window.addEventListener("resize", positionSearchAppend);
+window.addEventListener("scroll", positionSearchAppend, true);
 
 searchInput.addEventListener("input", () => {
   searchButtonClickAnimation();

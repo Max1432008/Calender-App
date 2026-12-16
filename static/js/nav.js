@@ -131,11 +131,7 @@ viewButtons.forEach((btn) => {
 });
 
 window.addEventListener("resize", () => {
-  console.log("Fenstergröße hat sich verändert!");
   moveViewContent(month_view);
-
-  console.log(window.innerWidth);
-  console.log(window.innerHeight);
 });
 
 const add_Event_btn = document.getElementById("add-Event");

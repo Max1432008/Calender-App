@@ -12,6 +12,7 @@
   backdrop-filter: blur(10px);
 
   border: 1px solid var(--border);
+  margin-bottom: 12px;
 }
 
 .notification:hover {
@@ -21,8 +22,8 @@
 .avatar {
   grid-column: 1;
   grid-row: 1 / 3;
-  width: 50px;
-  height: 50px;
+  width: 40px;
+  height: 40px;
   border-radius: 30px;
   background-color: olive;
 }
@@ -47,7 +48,7 @@ h2 {
   font-size: 0.9rem;
 }
 
-.date {
+.date-notification {
   grid-column: 2;
   grid-row: 3;
   margin: 0;

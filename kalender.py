@@ -197,6 +197,7 @@ def save_notification(shared_user, kalender, sender, db_session):
         user_id = shared_user.id,
         sender_id = sender.id,
         message = message,
+        title = kalender.titel,
         type = NotificationType.CALENDAR_SHARED,
         is_read = False
     )
@@ -220,8 +221,9 @@ def get_notifications():
         daten.append({
             "id": notification.id,
             "message": notification.message,
+            "title": notification.title,
             "type": notification.type,
-            "sender": notification.sender.username,
+            "sender": notification.sender.username if notification.sender else "Unbekannt",
             "create_at": notification.create_at.isoformat(),
             "is_read": notification.is_read
         })

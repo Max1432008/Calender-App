@@ -37,19 +37,7 @@
       <aside class="message-bar sidebar" id="message-bar">
         <div class="sidebar-section">
           <h3>Message</h3>
-          <div class="notification">
-            <div class="avatar"></div>
-
-            <h2>Helferfest SPO</h2>
-
-            <p class="description">
-              Zu „THW - Ralf“ hinzugefügt von Oldehus Ralf
-            </p>
-
-            <p class="date">Sa. 23. Jan. um 18:00 Uhr</p>
-
-            <button id="check-new-event">OK</button>
-          </div>
+          <div id="append_notification"></div>
         </div>
       </aside>
       <aside class="sidebar" id="Kalender-sidbar">
@@ -241,6 +229,22 @@
     <!--*-->
     <!--* hier beginnen die Templates  -->
     <!--*-->
+
+    <template id="notification-template">
+      <div class="notification">
+        <div class="profile-avatar glass avatar"></div>
+
+        <h2 class="notification-title">Helferfest SPO</h2>
+
+        <p class="notification-description description">
+          Zu „THW - Ralf“ hinzugefügt von Oldehus Ralf
+        </p>
+
+        <p class="date-notification">Sa. 23. Jan. um 18:00 Uhr</p>
+
+        <button id="check-new-event">OK</button>
+      </div>
+    </template>
 
     <!-- Template für die   CONTAINER SEARCH AI -->
 

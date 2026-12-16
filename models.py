@@ -106,6 +106,7 @@ class Notification(Base):
         foreign_keys=[sender_id],
         back_populates="sent_notifications"
     )
+    title = Column(String(200), nullable=False)
     message = Column(String(200), nullable=False)
     type = Column(String(200), nullable=False)
     create_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))

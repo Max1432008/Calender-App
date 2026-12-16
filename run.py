@@ -1,4 +1,4 @@
-from flask import Flask, render_template, url_for, session, redirect, send_from_directory
+from flask import Flask, render_template, url_for, session, redirect, send_from_directory,jsonify
 from auth import auth
 from models import User, engine, Notification
 from kalender import kalender
@@ -102,6 +102,30 @@ def all_db_data():
     finally:
         db_session.close()
 
+
+@app.route("/get-users", methods=["GET"])
+def get_users():
+    db_session = Session()
+
+    try:
+        users = db_session.query(User).order_by(User.name).all()
+
+        return jsonify({
+            "success": True,
+            "users": [
+                {
+                    "id": user.id,
+                    "name": user.name,
+                    "email": user.email,
+                }
+                for user in users
+            ],
+        })
+    except Exception as error:
+        db_session.rollback()
+        return jsonify({"success": False, "error": str(error)}), 500
+    finally:
+        db_session.close()
 
 
 if __name__ == "__main__":

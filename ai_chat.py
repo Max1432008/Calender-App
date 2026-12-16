@@ -9,13 +9,17 @@ ai_chat = Blueprint("ai_chat", __name__)
 
 import ollama
 
-def kalender_text_verarbeiten(text):
+def kalender_text_verarbeiten(text, kalender_namen):
     heute = date.today().isoformat()
+    kalender_liste = json.dumps(kalender_namen, ensure_ascii=False)
 
     result = ollama.generate(
         model="llama3.1",
         system="""
         Du bist ein Parser für Kalendertermine.
+
+        Verfügbare Kalender (JSON-Liste mit den exakten Namen):
+        __KALENDER_LISTE__
 
         Deine Aufgabe ist es, einen natürlichen deutschen Text zu analysieren
         und daraus die Informationen für einen Kalendertermin zu extrahieren.
@@ -37,7 +41,8 @@ def kalender_text_verarbeiten(text):
         "end_time": "HH:MM oder null",
         "repeat": "Nie | Täglich | Wöchentlich | Monatlich | Jährlich",
         "hole_day": true oder false,
-        "content": "string oder null"
+        "content": "string oder null",
+        "calendar": "exakter Kalendername aus der Liste oder null"
         }
 
         REGELN:
@@ -91,6 +96,13 @@ def kalender_text_verarbeiten(text):
         * Erkenne auch Personenbezeichnungen wie "meine Mutter", "mein Vater", "meine Freundin", "Max", "Herr Müller" oder "Lisa".
         * Wenn keine Person genannt wird, bleibt content null, sofern keine anderen zusätzlichen Informationen vorhanden sind.
 
+       10. calendar:
+        Wähle einen Kalender aus der oben angegebenen Liste, wenn der Text klar zu diesem Kalender passt.
+        Ein exakter passender Name im Termintext kann als Hinweis verwendet werden, zum Beispiel "Karate".
+        Gib ausschließlich den exakten Namen aus der Liste zurück.
+        Wenn kein Kalender klar passt oder die Liste keinen passenden Kalender enthält, gib null zurück.
+        Erfinde oder verändere niemals einen Kalendernamen.
+
         WICHTIG:
             Du sollst NIEMALS ein Datum erzeugen oder berechnen.
 
@@ -110,12 +122,14 @@ def kalender_text_verarbeiten(text):
             "day_end": null,
             "repeat": "Wöchentlich",
             "hole_day": false,
-            "content": null
+            "content": null,
+            "calendar": "Karate"
             }
+            Verwende "Karate" in diesem Beispiel nur, wenn "Karate" in der verfügbaren Kalenderliste steht; sonst ist "calendar" null.
             Gib ausschließlich das JSON-Objekt zurück.
             Keine Erklärung.
             Keinen zusätzlichen Text.
-        """,
+        """.replace("__KALENDER_LISTE__", kalender_liste),
     prompt=text,
     format="json"
 )
@@ -126,19 +140,27 @@ def kalender_text_verarbeiten(text):
 
 @ai_chat.route("/ai-event", methods=["POST"])
 def ai_event():
-    data = request.get_json(silent=True) or {}
-    text = data.get("text")
-    #text = "Zahnarzt morgen um 15 Uhr"
-
+    text = (request.get_json(silent=True) or {}).get("text")
     if not text:
         return jsonify({"success": False, "error": "Kein Text"}), 400
 
-    antwort = kalender_text_verarbeiten(text)
+    user_id = flask_session.get("user_id")
+    db_session = Session()
 
     try:
-        antwort = json.loads(antwort)
-    except json.JSONDecodeError:
-        return jsonify({"success": False, "error": "Ungültige Antwort", "ai_response": antwort}), 500
+        user = db_session.query(User).filter_by(id=user_id).first()
+        if not user:
+            return jsonify({"success": False, "error": "Nicht eingeloggt"}), 401
 
-    print (antwort)
-    return jsonify({"success": True, "message": antwort,})
+        eigene = db_session.query(Calender_typ).filter_by(user_id=user_id).all()
+        geteilte = user.kalender_typen
+        kalender = eigene + [k for k in geteilte if k.id not in {e.id for e in eigene}]
+        kalender_namen = [k.titel for k in kalender]
+
+        antwort = json.loads(kalender_text_verarbeiten(text, kalender_namen))
+        return jsonify({"success": True, "message": antwort})
+
+    except json.JSONDecodeError:
+        return jsonify({"success": False, "error": "Ungültige AI-Antwort"}), 500
+    finally:
+        db_session.close()

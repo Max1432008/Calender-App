@@ -1,7 +1,7 @@
 
 
 from flask import Blueprint, request, jsonify, session as flask_session
-from models import Session, Calender_typ, Event, User
+from models import Session, Calender_typ, Event, User, Notification, NotificationType
 from datetime import datetime
 
 kalender = Blueprint("kalender", __name__)
@@ -51,6 +51,7 @@ def save_new_kalender():
         )
 
     email = kalender_data.get("shared_with")
+    shared_user = None
 
     if email:
         shared_user = db_session.query(User).filter_by(email=email).first()
@@ -63,13 +64,17 @@ def save_new_kalender():
         })
 
     db_session.add(neuer_kalender)
+    if shared_user:
+        sender = db_session.query(User).filter_by(id=user_id).first()
+        if sender:
+            save_notification(shared_user, neuer_kalender, sender, db_session)
     db_session.commit()
     db_session.close()
 
 
     return jsonify({
         "success": True,
-        "message": "Kalender gespeichert"+ neuer_kalender
+        "message": f"Kalender gespeichert: {kalender_data['name']}"
     })
 
 
@@ -117,6 +122,8 @@ def update_kalender_aktiv():
 
 @kalender.route("/update-kalender", methods=["PUT"])
 def update_kalender():
+    from sqlalchemy import text
+
     user_id = flask_session.get("user_id")
     db_session = Session()
 
@@ -136,6 +143,21 @@ def update_kalender():
         db_session.close()
         return jsonify({"success": False, "error": "Kalender nicht gefunden"})
 
+    db_session.execute(
+        text("""
+            DELETE FROM calender_shared
+            WHERE calender_typ_id = :kalender_id
+            AND rowid NOT IN (
+                SELECT MIN(rowid)
+                FROM calender_shared
+                WHERE calender_typ_id = :kalender_id
+                GROUP BY user_id
+            )
+        """),
+        {"kalender_id": kalender.id},
+    )
+    db_session.expire(kalender, ["shared_with"])
+
     kalender.titel = kalender_data["name"]
     kalender.color = kalender_data["color"]
 
@@ -149,11 +171,67 @@ def update_kalender():
         User.email.in_(emails)
     ).all() if emails else []
 
+    existing_shared_ids = {shared_user.id for shared_user in kalender.shared_with}
+    sender = db_session.query(User).filter_by(id=user_id).first()
+    if not sender:
+        db_session.close()
+        return jsonify({"success": False, "error": "Absender nicht gefunden"})
+
+    for shared_user in neue_shared_user:
+        if shared_user.id not in existing_shared_ids:
+            save_notification(shared_user, kalender, sender, db_session)
+
     kalender.shared_with = neue_shared_user
     db_session.commit()
     db_session.close()
 
     return jsonify({"success": True, "message": "Kalender aktualisiert"})
+
+
+
+def save_notification(shared_user, kalender, sender, db_session):
+    print("Benachrichtigung speichern")
+    message = f"Kalender „{kalender.titel}“ wurde mit dir geteilt."
+
+    new_notification = Notification(
+        user_id = shared_user.id,
+        sender_id = sender.id,
+        message = message,
+        type = NotificationType.CALENDAR_SHARED,
+        is_read = False
+    )
+
+    db_session.add(new_notification)
+
+
+
+@kalender.route("/get-notifications")
+def get_notifications():
+    user_id = flask_session.get("user_id")
+    db_session = Session()
+
+    notifications = db_session.query(Notification).filter_by(
+        user_id=user_id
+    ).order_by(Notification.create_at.desc()).all()
+
+    daten = []
+
+    for notification in notifications:
+        daten.append({
+            "id": notification.id,
+            "message": notification.message,
+            "type": notification.type,
+            "sender": notification.sender.username,
+            "create_at": notification.create_at.isoformat(),
+            "is_read": notification.is_read
+        })
+
+    db_session.close()
+
+    return jsonify({
+        "success": True,
+        "notifications": daten
+    })
 
 
 
@@ -175,9 +253,12 @@ def share_kalender():
 
     kalender = db_session.query(Calender_typ).filter_by(id=kalender_id, user_id=user_id).first()
     shared_user = db_session.query(User).filter_by(email=other_user_email).first()
+    sender = db_session.query(User).filter_by(id=user_id).first()
 
-    if kalender and shared_user:
-        kalender.shared_with.append(shared_user)
+    if kalender and shared_user and sender:
+        if shared_user.id not in {user.id for user in kalender.shared_with}:
+            kalender.shared_with.append(shared_user)
+            save_notification(shared_user, kalender, sender, db_session)
         db_session.commit()
         db_session.close()
         return jsonify({"success": True, "message": "Kalender geteilt"})

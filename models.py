@@ -107,6 +107,8 @@ class Notification(Base):
         foreign_keys=[sender_id],
         back_populates="sent_notifications"
     )
+    calender_typ_id = Column(Integer, ForeignKey("Calender_typ.id"))
+    
     title = Column(String(200), nullable=False)
     message = Column(String(200), nullable=False)
     color = Column(String(20), nullable=False, default="#4e8ef7")

@@ -1,8 +1,9 @@
 
 
 from flask import Blueprint, request, jsonify, session as flask_session
-from models import Session, Calender_typ, Event, User, Notification, NotificationType
+from models import Session, Calender_typ, Event, User, Notification, NotificationType, calender_shared
 from datetime import datetime
+from sqlalchemy import delete
 
 kalender = Blueprint("kalender", __name__)
 
@@ -197,6 +198,7 @@ def save_notification(shared_user, kalender, sender, db_session):
     new_notification = Notification(
         user_id = shared_user.id,
         sender_id = sender.id,
+        calender_typ_id=kalender.id,
         message = message,
         title = kalender.titel,
         color = kalender.color,
@@ -316,43 +318,46 @@ def check_notification(notification_id):
 
 
 
-@kalender.route("/delete-notification/<int:notification_id>", methods=["DELETE"])
+@kalender.route(
+    "/delete-notification/<int:notification_id>",
+    methods=["DELETE"]
+)
 def delete_notification(notification_id):
     user_id = flask_session.get("user_id")
+    if not user_id:
+        return jsonify({"success": False, "error": "Nicht angemeldet"}), 401
+
     db_session = Session()
+    try:
+        notification = db_session.query(Notification).filter_by(
+            id=notification_id,
+            user_id=user_id
+        ).first()
 
-    data = request.get_json(silent=True) or {}
+        if not notification:
+            return jsonify({
+                "success": False,
+                "error": "Benachrichtigung nicht gefunden"
+            }), 404
 
-    print("REGISTER:", data)
+        if notification.calender_typ_id is not None:
+            db_session.execute(
+                delete(calender_shared).where(
+                    calender_shared.c.calender_typ_id == notification.calender_typ_id,
+                    calender_shared.c.user_id == user_id
+                )
+            )
 
+        db_session.delete(notification)
+        db_session.commit()
 
-    if not notification_id:
-        db_session.close()
         return jsonify({
-            "success": False,
-            "error": "Keine Benachrichtigung-ID"
+            "success": True,
+            "message": "Benachrichtigung gelöscht"
         })
-
-    notification = db_session.query(Notification).filter_by(
-        id=notification_id,
-        user_id=user_id
-    ).first()
-
-    if not notification:
+    finally:
         db_session.close()
-        return jsonify({
-            "success": False,
-            "error": "Benachrichtigung nicht gefunden"
-        })
 
-    db_session.delete(notification)
-    db_session.commit()
-    db_session.close()
-
-    return jsonify({
-        "success": True,
-        "message": "Benachrichtigung gelöscht"
-    })
 
 
 @kalender.route("/number-messages")

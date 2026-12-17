@@ -129,11 +129,6 @@ function moveViewContent(button) {
 viewButtons.forEach((btn) => {
   btn.addEventListener("click", () => moveViewContent(btn));
 });
-
-window.addEventListener("resize", () => {
-  moveViewContent(month_view);
-});
-
 const add_Event_btn = document.getElementById("add-Event");
 const append_Event = document.getElementById("append-Event");
 const More_Envent_Info = document.getElementById("More-Envent-Info");
@@ -320,6 +315,7 @@ function select_sheet_create(sheet, container) {
     await create_calender_day(events);
 
     hidden_sheet(select_append, sheet);
+    selectedNavButton = null;
   });
 
   close_sheet_btn.addEventListener("click", (event) => {
@@ -368,6 +364,7 @@ add_Event_btn.addEventListener("click", (event) => {
     select_sheet_create(popup, append_Event);
   } else {
     document.getElementById("more-calender-day").remove();
+    selectedNavButton = null;
     return;
   }
 });
@@ -388,6 +385,13 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("DOMContentLoaded", () => {
   const heute = new Date();
+
+  const monthView = document.getElementById("month-view");
+
+  if (monthView) {
+    moveViewContent(monthView);
+  }
+
   //const heute = new Date("2026-10-31");
 
   const kalenderContainer = document.querySelector(".scroll-calender-day");
@@ -452,4 +456,49 @@ year_view.addEventListener("click", () => {
   setTimeout(() => {
     window.location.href = "/year-look";
   }, 300);
+});
+
+const navLeft = document.querySelector(".nav-left");
+const leftNavMarker = document.querySelector("#view-left-nav");
+
+function moveLeftNavMarker(button) {
+  const buttonRect = button.getBoundingClientRect();
+  const navRect = navLeft.getBoundingClientRect();
+
+  leftNavMarker.style.width = `${buttonRect.width}px`;
+  leftNavMarker.style.height = `${buttonRect.height}px`;
+  leftNavMarker.style.left = `${buttonRect.left - navRect.left - 3}px`;
+
+  leftNavMarker.style.top = `${buttonRect.top - navRect.top - 5} px`;
+}
+
+document.querySelectorAll(".nav-left > button").forEach((button) => {
+  button.addEventListener("click", () => moveLeftNavMarker(button));
+});
+
+// Beim Laden und nach Größenänderung am aktuellen Button ausrichten
+const initialButton = document.querySelector("#Kalender-siebar-btn");
+moveLeftNavMarker(initialButton);
+
+window.addEventListener("resize", () => {
+  const activeButton =
+    document.querySelector(".nav-left > button.active") || initialButton;
+  moveLeftNavMarker(activeButton);
+  moveViewContent(month_view);
+});
+
+let selectedNavButton = null;
+
+document.querySelectorAll(".nav-left > button").forEach((button) => {
+  button.addEventListener("click", () => {
+    if (selectedNavButton === button) {
+      leftNavMarker.style.opacity = "0";
+      selectedNavButton = null;
+      return;
+    }
+
+    selectedNavButton = button;
+    leftNavMarker.style.opacity = "1";
+    moveLeftNavMarker(button);
+  });
 });

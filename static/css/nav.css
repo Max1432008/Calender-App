@@ -37,14 +37,6 @@ nav button {
   padding: 5px 10px;
 }
 
-nav button:hover {
-  background-color: var(--surface-hover);
-  border-radius: 25px;
-  transition: background-color 0.2s ease-in-out;
-  transform: scale(1.05);
-  border: 1px solid var(--border);
-}
-
 nav button > img {
   --svg-size: 25px;
   width: var(--svg-size);
@@ -78,7 +70,8 @@ nav button > img {
   margin: 0 15px;
 }
 
-#view-content {
+#view-content,
+#view-left-nav {
   z-index: -1;
   position: absolute;
   background: linear-gradient(

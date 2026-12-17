@@ -57,11 +57,7 @@ def save_new_kalender():
         shared_user = db_session.query(User).filter_by(email=email).first()
         if shared_user:
             neuer_kalender.shared_with.append(shared_user)
-    else:
-        return jsonify({
-            "success": False,
-            "error": "Die Email ist nicht hinterlegt"
-        })
+
 
     db_session.add(neuer_kalender)
     if shared_user:
@@ -96,9 +92,12 @@ def update_kalender_aktiv():
 
         }), 400
 
-    kalender = db_session.query(Calender_typ).filter_by(
-    id=kalender_id,
-    user_id=user_id
+    kalender = db_session.query(Calender_typ).filter(
+        Calender_typ.id == kalender_id,
+        (
+            (Calender_typ.user_id == user_id)
+            | Calender_typ.shared_with.any(User.id == user_id)
+        )
     ).first()
 
     if not kalender:
@@ -134,11 +133,13 @@ def update_kalender():
         db_session.close()
         return jsonify({"success": False, "error": "Keine Kalenderdaten"})
 
-    kalender = db_session.query(Calender_typ).filter_by(
-        id=kalender_data["id"],
-        user_id=user_id
+    kalender = db_session.query(Calender_typ).filter(
+        Calender_typ.id == kalender_data["id"],
+        (
+            (Calender_typ.user_id == user_id)
+            | Calender_typ.shared_with.any(User.id == user_id)
+        )
     ).first()
-
     if not kalender:
         db_session.close()
         return jsonify({"success": False, "error": "Kalender nicht gefunden"})
@@ -210,10 +211,14 @@ def save_notification(shared_user, kalender, sender, db_session):
 @kalender.route("/get-notifications")
 def get_notifications():
     user_id = flask_session.get("user_id")
+    if not user_id:
+        return jsonify({"success": False, "error": "Nicht angemeldet"}), 401
+
     db_session = Session()
 
     notifications = db_session.query(Notification).filter_by(
-        user_id=user_id
+        user_id=user_id,
+        is_read=False
     ).order_by(Notification.create_at.desc()).all()
 
     daten = []
@@ -274,6 +279,43 @@ def share_kalender():
     })
 
 
+@kalender.route(
+    "/check-notification/<int:notification_id>",
+    methods=["PATCH"]
+)
+def check_notification(notification_id):
+    user_id = flask_session.get("user_id")
+    if not user_id:
+        return jsonify({"success": False, "error": "Nicht angemeldet"}), 401
+
+    db_session = Session()
+    try:
+        notification = db_session.query(Notification).filter_by(
+            id=notification_id,
+            user_id=user_id
+        ).first()
+
+
+        if not notification:
+            return jsonify({
+                "success": False,
+                "error": "Benachrichtigung nicht gefunden"
+            }), 404
+
+        notification.is_read = True
+        db_session.commit()
+
+        return jsonify({"success": True, "message": "Benachrichtigung als gelesen markiert"})
+    except Exception:
+        db_session.rollback()
+        raise
+    finally:
+        db_session.close()
+
+        
+
+
+
 @kalender.route("/delete-notification/<int:notification_id>", methods=["DELETE"])
 def delete_notification(notification_id):
     user_id = flask_session.get("user_id")
@@ -311,6 +353,24 @@ def delete_notification(notification_id):
         "success": True,
         "message": "Benachrichtigung gelöscht"
     })
+
+
+@kalender.route("/number-messages")
+def number_messages():
+    user_id = flask_session.get("user_id")
+    if not user_id:
+        return jsonify({"success": False, "error": "Nicht angemeldet"}), 401
+
+    db_session = Session()
+    try:
+        count = db_session.query(Notification).filter(
+    Notification.is_read.is_(False),
+    Notification.user_id == user_id
+).count()
+        return jsonify({"success": True, "count": count})
+    finally:
+        db_session.close()
+
 
 
 

@@ -81,22 +81,21 @@ function create_container_kalender() {
     ) {
       alert("Bitte geben Sie einen Namen und eine Farbe für den Kalender ein.");
       return;
-    } else {
+    }
+
+    try {
       if (sheet_mode === "create") {
-        save_Kalender().then(async () => {
-          upload_kalender_liste();
-          hidden_sheet(sheet_append, sheet);
-          await update_Kalender();
-        });
+        await save_Kalender();
       } else if (sheet_mode === "update") {
-        update_Kalender().then(async () => {
-          await update_Kalender(); // 1. Änderungen speichern
-          await upload_kalender_liste(); // 2. Neue Kalenderdaten laden
-          hidden_sheet(sheet_append, sheet); // 4. Fenster schließen
-        });
+        await update_Kalender();
       }
-      console.log("das wird asugefgaewd");
-      await create_calender_day(); // 3. Kalenderansicht neu erstellen
+
+      await upload_kalender_liste();
+      hidden_sheet(sheet_append, sheet);
+      await create_calender_day();
+    } catch (error) {
+      console.error("Kalender konnte nicht gespeichert werden:", error);
+      alert(error.message);
     }
   });
 }
@@ -361,7 +360,7 @@ function kalenderItemClick() {
 }
 
 function upload_kalender_liste() {
-  fetch("/get-kalneder-typen")
+  return fetch("/get-kalneder-typen")
     .then((response) => response.json())
     .then((data) => {
       kalenderListe = data.message;
@@ -404,7 +403,11 @@ function save_Kalender() {
       throw new Error(`Serverfehler ${response.status}: ${text}`);
     }
 
-    return JSON.parse(text);
+    const data = JSON.parse(text);
+    if (!data.success) {
+      throw new Error(data.error || "Kalender konnte nicht gespeichert werden.");
+    }
+    return data;
   });
 }
 
@@ -428,7 +431,11 @@ function update_Kalender() {
       throw new Error(`Serverfehler ${response.status}: ${text}`);
     }
 
-    return JSON.parse(text);
+    const data = JSON.parse(text);
+    if (!data.success) {
+      throw new Error(data.error || "Kalender konnte nicht aktualisiert werden.");
+    }
+    return data;
   });
 }
 
@@ -444,7 +451,10 @@ add_kalender.addEventListener("click", (event) => {
   event.stopPropagation();
 
   if (!sheet_visible) {
+    sheet_mode = "create";
+    currentKalenderId = null;
     draftKalender = {
+      id: null,
       name: "",
       color: "",
       shared_with: "",

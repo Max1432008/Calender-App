@@ -1,6 +1,6 @@
-from flask import Flask, render_template, url_for, session, redirect, send_from_directory
+from flask import Flask, render_template, url_for, session, redirect, send_from_directory,jsonify
 from auth import auth
-from models import User, engine
+from models import User, engine, Notification
 from kalender import kalender
 from send_mail import send_mail
 from place import place
@@ -81,9 +81,51 @@ def logout():
 
 
 
+@app.route("/all_db_data")
+def all_db_data():
+    db_session = Session()
+
+    try:
+        notifications = db_session.query(Notification).all()
+
+        for notification in notifications:
+            print(
+                notification.id,
+                notification.user_id,
+                notification.sender_id,
+                notification.message,
+                notification.type,
+                notification.is_read,
+            )
+
+        return f"{len(notifications)} Benachrichtigungen in der Server-Konsole ausgegeben."
+    finally:
+        db_session.close()
 
 
+@app.route("/get-users", methods=["GET"])
+def get_users():
+    db_session = Session()
 
+    try:
+        users = db_session.query(User).order_by(User.name).all()
+
+        return jsonify({
+            "success": True,
+            "users": [
+                {
+                    "id": user.id,
+                    "name": user.name,
+                    "email": user.email,
+                }
+                for user in users
+            ],
+        })
+    except Exception as error:
+        db_session.rollback()
+        return jsonify({"success": False, "error": str(error)}), 500
+    finally:
+        db_session.close()
 
 
 if __name__ == "__main__":

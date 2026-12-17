@@ -1,0 +1,109 @@
+/* Liquid Glass */
+:where(.glass, [id^="glass"]) {
+  border-radius: 24px;
+  padding: 16px;
+}
+.lgx {
+  -webkit-backdrop-filter: blur(8px) saturate(1.6);
+  backdrop-filter: blur(8px) var(--lg-f,) saturate(1.6);
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.22),
+    rgba(255, 255, 255, 0.06) 50%
+  ) !important;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.5),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.2),
+    0 16px 36px -16px rgba(0, 0, 0, 0.5);
+}
+
+/* Hintergrund wie in deiner App (bunte Lichtflecken) */
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text-primary);
+  background:
+    radial-gradient(
+      85% 55% at 4% 10%,
+      rgba(61, 139, 253, 0.44),
+      transparent 72%
+    ),
+    radial-gradient(
+      75% 48% at 102% 54%,
+      rgba(190, 80, 255, 0.3),
+      transparent 72%
+    ),
+    radial-gradient(
+      100% 58% at 16% 106%,
+      rgba(20, 190, 170, 0.28),
+      transparent 70%
+    ),
+    #040406;
+  background-attachment: fixed;
+}
+
+/* Glaskante: heller Rand, weiches Leuchten innen, leichter Farbsaum */
+.lgx {
+  box-shadow:
+    inset 1.5px 1.5px 0 -0.5px rgba(255, 255, 255, 0.491),
+    inset -1.5px -1.5px 0 -0.5px rgba(255, 255, 255, 0.337),
+    inset 0 0 0 0.6px rgba(255, 255, 255, 0.25),
+    inset 0 0 14px 2px rgba(255, 255, 255, 0.18),
+    inset 0 -4px 6px -3px rgba(255, 160, 60, 0.45),
+    inset 0 4px 6px -3px rgba(80, 160, 255, 0.45),
+    0 16px 36px -16px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Bounce: beim Drücken kleiner, beim Loslassen federn */
+.lgx {
+  transition: scale 0.5s cubic-bezier(0.3, 2.2, 0.45, 1);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lgx:active {
+  scale: 0.92;
+  transition: scale 0.1s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lgx {
+    transition: none;
+  }
+  .lgx:active {
+    scale: 1;
+  }
+}
+
+/* Wassertropfen: ziehen, wabbeln, Lichtpunkt unter dem Finger */
+.lgx {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    scale 0.6s cubic-bezier(0.3, 2.4, 0.45, 1),
+    translate 0.6s cubic-bezier(0.3, 2.4, 0.45, 1);
+}
+.lgx.druck {
+  transition:
+    scale 0.12s ease-out,
+    translate 0.12s ease-out;
+  background:
+    radial-gradient(
+      circle 90px at var(--fx) var(--fy),
+      rgba(255, 255, 255, 0.4),
+      transparent
+    ),
+    linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.22),
+      rgba(255, 255, 255, 0.06) 50%
+    ) !important;
+}
+.lgx:active {
+  scale: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lgx,
+  .lgx.druck {
+    transition: none;
+  }
+}

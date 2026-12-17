@@ -32,7 +32,23 @@ class User(Base):
 
     events = relationship("Event", back_populates="user")
     kalender_typen = relationship("Calender_typ", secondary="calender_shared", back_populates="shared_with")
+    owned_calendars = relationship(
+        "Calender_typ",
+        back_populates="user",
+        foreign_keys="Calender_typ.user_id",
+    )
 
+    notifications = relationship(
+        "Notification",
+        foreign_keys="Notification.user_id",
+        back_populates="user"
+    )
+
+    sent_notifications = relationship(
+        "Notification",
+        foreign_keys="Notification.sender_id",
+        back_populates="sender"
+    )
 
 class Event(Base):
     __tablename__ = "Event"
@@ -58,8 +74,8 @@ class Event(Base):
 calender_shared = Table(
     "calender_shared",
     Base.metadata,
-    Column("calender_typ_id", Integer, ForeignKey("Calender_typ.id")),
-    Column("user_id", Integer, ForeignKey("users.id"))
+    Column("calender_typ_id", Integer, ForeignKey("Calender_typ.id"), primary_key=True),
+    Column("user_id", Integer, ForeignKey("users.id"), primary_key=True)
 
 )
 
@@ -72,10 +88,52 @@ class Calender_typ(Base):
     shared_with = relationship("User", secondary="calender_shared", back_populates="kalender_typen")
     events = relationship("Event", back_populates="calender_typ")
     user_id = Column(Integer, ForeignKey("users.id"))
-    user = relationship("User", back_populates="kalender_typen")
+    user = relationship("User", back_populates="owned_calendars", foreign_keys=[user_id])
     aktiv = Column(Boolean, default=True)  # Neue Spalte für den Aktivitätsstatus
 
 
+class Notification(Base):
+    __tablename__ = "Notification"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    user = relationship(
+    "User",
+    foreign_keys=[user_id],
+    back_populates="notifications"
+)
+    sender_id = Column(Integer, ForeignKey("users.id"))
+    sender = relationship(
+        "User",
+        foreign_keys=[sender_id],
+        back_populates="sent_notifications"
+    )
+    calender_typ_id = Column(Integer, ForeignKey("Calender_typ.id"))
+    
+    title = Column(String(200), nullable=False)
+    message = Column(String(200), nullable=False)
+    color = Column(String(20), nullable=False, default="#4e8ef7")
+    type = Column(String(200), nullable=False)
+    create_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    is_read = Column(Boolean, nullable=False, default=False)
+    
+    
+    # Alle empfangenen Nachrichten
+    #* user.notifications
+
+    # Alle verschickten Nachrichten
+    #* user.sent_notifications
+
+    # Absender einer Nachricht
+    #* notification.sender.username
+
+    # Empfänger einer Nachricht
+    #* notification.user.username
+
+class NotificationType:
+    CALENDAR_SHARED = "calendar_shared"
+    EVENT_CREATED = "event_created"
+    EVENT_UPDATED = "event_updated"
+    EVENT_DELETED = "event_deleted"
 
 
 

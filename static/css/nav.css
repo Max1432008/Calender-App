@@ -37,13 +37,6 @@ nav button {
   padding: 5px 10px;
 }
 
-nav button:hover {
-  background-color: var(--surface-hover);
-  border-radius: 25px;
-  transition: background-color 0.2s ease-in-out;
-  transform: scale(1.05);
-}
-
 nav button > img {
   --svg-size: 25px;
   width: var(--svg-size);
@@ -77,7 +70,8 @@ nav button > img {
   margin: 0 15px;
 }
 
-#view-content {
+#view-content,
+#view-left-nav {
   z-index: -1;
   position: absolute;
   background: linear-gradient(
@@ -606,7 +600,7 @@ hr {
 }
 
 .profile-avatar {
-  --avatar-size: 50px;
+  --avatar-size: 20px;
   width: var(--avatar-size);
   height: var(--avatar-size);
   border-radius: 50%;
@@ -725,4 +719,20 @@ hr {
   border-radius: 8px;
   background-color: var(--surface-hover);
   transition: background-color 0.2s ease-in-out;
+}
+
+.notification-point {
+  --size: 15px;
+  position: absolute;
+  padding: 3px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgb(160, 27, 27);
+  translate: 60% -160%;
+  border-radius: 30px;
+  font-size: 1rem;
+
+  width: var(--size);
+  height: var(--size);
 }

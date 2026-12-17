@@ -12,8 +12,10 @@
     <link rel="stylesheet" href="/static/css/color.css" />
     <link rel="stylesheet" href="/static/css/month-look.css" />
     <link rel="stylesheet" href="/static/css/nav.css" />
+    <link rel="stylesheet" href="/static/css/message-bar.css" />
     <link rel="stylesheet" href="/static/css/sidebar.css" />
     <link rel="stylesheet" href="/static/css/profil.css" />
+    <link rel="stylesheet" href="/static/css/glass.css" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
@@ -33,6 +35,12 @@
   </head>
   <body>
     <div class="app-layout">
+      <aside class="message-bar sidebar" id="message-bar">
+        <div class="sidebar-section">
+          <h3>Message</h3>
+          <div id="append_notification"></div>
+        </div>
+      </aside>
       <aside class="sidebar" id="Kalender-sidbar">
         <div class="sidebar-section">
           <h3>Navigation</h3>
@@ -144,13 +152,17 @@
             <button id="Kalender-siebar-btn">
               <img src="/static/img/calender.svg" alt="" />
             </button>
-            <button>
+            <button id="message-bar-btn">
               <img src="/static/img/tray-box.svg" alt="" />
+              <div class="notification-point">
+                <p id="number-messages">2</p>
+              </div>
             </button>
             <button id="add-Event">
               <img src="/static/img/Plus.svg" alt="" />
             </button>
             <div id="append-Event"></div>
+            <div class="glass" id="view-left-nav"></div>
           </div>
 
           <div class="calender-look glass">
@@ -158,7 +170,7 @@
             ><button id="week-view">Woche</button
             ><button id="month-view">Monat</button
             ><button id="year-view">Jahr</button>
-            <div id="view-content"></div>
+            <div id="view-content" class="glass"></div>
           </div>
 
           <div class="nav-right">
@@ -222,6 +234,25 @@
     <!--*-->
     <!--* hier beginnen die Templates  -->
     <!--*-->
+
+    <template id="notification-template">
+      <div class="notification">
+        <div class="profile-avatar glass avatar"></div>
+
+        <h2 class="notification-title">Helferfest SPO</h2>
+
+        <p class="notification-description description">
+          Zu „THW - Ralf“ hinzugefügt von Oldehus Ralf
+        </p>
+
+        <p class="date-notification">Sa. 23. Jan. um 18:00 Uhr</p>
+
+        <div class="button-row">
+          <button id="delete-mesage" class="btn-message">Ablehnen</button>
+          <button id="check-new-event" class="btn-message">OK</button>
+        </div>
+      </div>
+    </template>
 
     <!-- Template für die   CONTAINER SEARCH AI -->
 
@@ -539,7 +570,9 @@
     <script src="/static/js/create_kard.js"></script>
     <script src="/static/js/nav-month.js"></script>
     <script src="/static/js/profil.js"></script>
+    <script src="/static/js/message-bar.js"></script>
     <script src="/static/js/Kalender-sidbar.js"></script>
     <script src="/static/js/push.js"></script>
+    <script src="/static/js/glass.js"></script>
   </body>
 </html>

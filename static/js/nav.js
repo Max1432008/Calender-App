@@ -119,9 +119,9 @@ function moveViewContent(button) {
   const btnRect = button.getBoundingClientRect();
   const parentRect = calenderLook.getBoundingClientRect();
 
-  viewContent.style.width = btnRect.width + "px";
+  viewContent.style.width = btnRect.width + 10 + "px";
   viewContent.style.height = btnRect.height + "px";
-  viewContent.style.left = btnRect.left - parentRect.left + "px";
+  viewContent.style.left = btnRect.left - parentRect.left - 7 + "px";
   viewContent.style.top = btnRect.top - parentRect.top - 2 + "px";
   viewContent.style.transition = "all 0.3s ease";
 }
@@ -387,7 +387,6 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
-  moveViewContent(month_view);
   const heute = new Date();
   //const heute = new Date("2026-10-31");
 

@@ -606,7 +606,7 @@ hr {
 }
 
 .profile-avatar {
-  --avatar-size: 50px;
+  --avatar-size: 20px;
   width: var(--avatar-size);
   height: var(--avatar-size);
   border-radius: 50%;

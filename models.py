@@ -91,6 +91,7 @@ class Calender_typ(Base):
     user = relationship("User", back_populates="owned_calendars", foreign_keys=[user_id])
     aktiv = Column(Boolean, default=True)  # Neue Spalte für den Aktivitätsstatus
 
+
 class Notification(Base):
     __tablename__ = "Notification"
     id = Column(Integer, primary_key=True)
@@ -108,9 +109,11 @@ class Notification(Base):
     )
     title = Column(String(200), nullable=False)
     message = Column(String(200), nullable=False)
+    color = Column(String(20), nullable=False, default="#4e8ef7")
     type = Column(String(200), nullable=False)
     create_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     is_read = Column(Boolean, nullable=False, default=False)
+    
     
     # Alle empfangenen Nachrichten
     #* user.notifications

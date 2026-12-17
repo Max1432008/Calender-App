@@ -24,17 +24,66 @@ function getNotifications() {
     });
 }
 
+function DeleteNotification(notificationId) {
+  console.log("Löschen der Benachrichtigung mit ID:", notificationId);
+  fetch(`/delete-notification/${notificationId}`, {
+    method: "DELETE",
+  })
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`Serverfehler: ${response.status}`);
+      }
+      return response.json();
+    })
+    .then((data) => {
+      if (!data.success) {
+        throw new Error(
+          data.error || "Benachrichtigung konnte nicht gelöscht werden.",
+        );
+      }
+      notificationCard.remove(); // Remove the notification from the DOM
+    })
+    .then(() => getNotifications())
+    .then((notifications) => renderNotifications(notifications))
+
+    .catch((error) =>
+      console.error("Fehler beim Löschen der Benachrichtigung:", error),
+    );
+}
+
 function renderNotifications(notifications) {
   append_notification.innerHTML = ""; // Clear existing notifications
   notifications.forEach((notification) => {
     const notificationElement = notification_template.content.cloneNode(true);
+    const notificationCard = notificationElement.querySelector(".notification");
     notificationElement.querySelector(".notification-title").innerText =
       notification.title;
     notificationElement.querySelector(".notification-description").textContent =
       notification.message;
-    notificationElement.querySelector(".date-notification").textContent =
-      notification.date;
 
+    const delete_mesage = notificationElement.querySelector("#delete-mesage");
+    const check_new_event =
+      notificationElement.querySelector("#check-new-event");
+
+    delete_mesage.addEventListener("click", () => {
+      DeleteNotification(notification.id);
+    });
+
+    const kalenderFarbe = calendarColors.find(
+      (color) => color.name.trim() === (notification.color ?? "").trim(),
+    );
+
+    notificationCard.style.setProperty(
+      "--border-color",
+      kalenderFarbe ? `var(${kalenderFarbe.var})` : "#ffa358",
+    );
+    notificationElement.querySelector(".date-notification").textContent =
+      new Intl.DateTimeFormat("de-DE", {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date(notification.create_at));
     append_notification.appendChild(notificationElement);
   });
 }

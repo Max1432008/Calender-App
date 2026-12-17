@@ -198,6 +198,7 @@ def save_notification(shared_user, kalender, sender, db_session):
         sender_id = sender.id,
         message = message,
         title = kalender.titel,
+        color = kalender.color,
         type = NotificationType.CALENDAR_SHARED,
         is_read = False
     )
@@ -221,6 +222,8 @@ def get_notifications():
         daten.append({
             "id": notification.id,
             "message": notification.message,
+            "create_at": notification.create_at.isoformat(),
+            "color": notification.color,
             "title": notification.title,
             "type": notification.type,
             "sender": notification.sender.username if notification.sender else "Unbekannt",
@@ -234,8 +237,6 @@ def get_notifications():
         "success": True,
         "notifications": daten
     })
-
-
 
 
 
@@ -271,6 +272,47 @@ def share_kalender():
         "error": "Kalender oder User nicht gefunden",
         "message": "Kalender oder User nicht gefunden"
     })
+
+
+@kalender.route("/delete-notification/<int:notification_id>", methods=["DELETE"])
+def delete_notification(notification_id):
+    user_id = flask_session.get("user_id")
+    db_session = Session()
+
+    data = request.get_json(silent=True) or {}
+
+    print("REGISTER:", data)
+
+
+    if not notification_id:
+        db_session.close()
+        return jsonify({
+            "success": False,
+            "error": "Keine Benachrichtigung-ID"
+        })
+
+    notification = db_session.query(Notification).filter_by(
+        id=notification_id,
+        user_id=user_id
+    ).first()
+
+    if not notification:
+        db_session.close()
+        return jsonify({
+            "success": False,
+            "error": "Benachrichtigung nicht gefunden"
+        })
+
+    db_session.delete(notification)
+    db_session.commit()
+    db_session.close()
+
+    return jsonify({
+        "success": True,
+        "message": "Benachrichtigung gelöscht"
+    })
+
+
 
 
 @kalender.route("/delete-kalender", methods=["POST"])

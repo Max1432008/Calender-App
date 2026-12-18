@@ -115,15 +115,23 @@ function setupAllDayTimeInputs(sheet) {
   updateTimeInputs();
 }
 
-function moveViewContent(button) {
+function moveViewContent(button, animate = true) {
   const btnRect = button.getBoundingClientRect();
   const parentRect = calenderLook.getBoundingClientRect();
+
+  if (!animate) {
+    viewContent.style.transition = "none";
+  }
 
   viewContent.style.width = btnRect.width + 10 + "px";
   viewContent.style.height = btnRect.height + "px";
   viewContent.style.left = btnRect.left - parentRect.left - 7 + "px";
   viewContent.style.top = btnRect.top - parentRect.top - 2 + "px";
-  viewContent.style.transition = "all 0.3s ease";
+
+  if (!animate) {
+    viewContent.getBoundingClientRect();
+    viewContent.style.removeProperty("transition");
+  }
 }
 
 viewButtons.forEach((btn) => {
@@ -388,14 +396,17 @@ document.addEventListener("click", (event) => {
   }
 });
 
+//! SEITE NEU LADEN !!!!
 document.addEventListener("DOMContentLoaded", () => {
+  const monthView = document.getElementById("month-view");
   const heute = new Date();
 
-  const monthView = document.getElementById("month-view");
-
-  if (monthView) {
-    moveViewContent(monthView);
-  }
+  document.documentElement.classList.add("sidebar-no-transition");
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.documentElement.classList.remove("sidebar-no-transition");
+    });
+  });
 
   //const heute = new Date("2026-10-31");
 
@@ -485,6 +496,7 @@ document.querySelectorAll(".nav-left > button").forEach((button) => {
 const initialButton = document.querySelector("#Kalender-siebar-btn");
 moveLeftNavMarker(initialButton);
 
+//! ÄNDERUNG DER SEITEN GRÖßE  !!!!
 window.addEventListener("resize", () => {
   const activeButton =
     document.querySelector(".nav-left > button.active") || initialButton;

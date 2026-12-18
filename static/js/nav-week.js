@@ -1,4 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   const week_view = document.getElementById("week-view");
-  moveViewContent(week_view);
+  document.fonts.ready.then(() => {
+    requestAnimationFrame(() => moveViewContent(week_view, false));
+  });
 });

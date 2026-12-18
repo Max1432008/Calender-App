@@ -31,6 +31,10 @@
     opacity 0.4s ease-in-out;
 }
 
+html.sidebar-no-transition .sidebar {
+  transition: none !important;
+}
+
 .sidebar-out {
   width: var(--sidebar-width);
   padding: 15px;

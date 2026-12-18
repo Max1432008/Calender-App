@@ -332,6 +332,9 @@ function select_sheet_create(sheet, container) {
       !select_button.contains(event.target) &&
       !placeResult
     ) {
+      console.log("close sheet");
+      updateSidebarMarker();
+
       hidden_sheet(select_append, select_append);
       document
         .querySelectorAll(".place-result-container")
@@ -345,6 +348,7 @@ function select_sheet_create(sheet, container) {
 add_Event_btn.addEventListener("click", (event) => {
   console.log("hier klick");
   event.stopPropagation();
+  updateSidebarMarker();
   if (!document.getElementById("more-calender-day")) {
     const klon = More_Envent_Info.content.cloneNode(true);
     const popup = klon.querySelector("#more-calender-day");
@@ -365,6 +369,7 @@ add_Event_btn.addEventListener("click", (event) => {
   } else {
     document.getElementById("more-calender-day").remove();
     selectedNavButton = null;
+    updateSidebarMarker();
     return;
   }
 });
@@ -489,9 +494,39 @@ window.addEventListener("resize", () => {
 
 let selectedNavButton = null;
 
+function updateSidebarMarker() {
+  const calendarOpen = localStorage.getItem("sidebar_out") === "true";
+  const messagesOpen = localStorage.getItem("message_bar_out") === "true";
+
+  if (messagesOpen) {
+    leftNavMarker.style.opacity = "1";
+    moveLeftNavMarker(document.getElementById("message-bar-btn"));
+  } else if (calendarOpen) {
+    leftNavMarker.style.opacity = "1";
+    moveLeftNavMarker(document.getElementById("Kalender-siebar-btn"));
+  } else {
+    leftNavMarker.style.opacity = "0";
+  }
+}
+
+function updateSidebarMarker() {
+  const calendarOpen = localStorage.getItem("sidebar_out") === "true";
+  const messagesOpen = localStorage.getItem("message_bar_out") === "true";
+
+  if (messagesOpen) {
+    leftNavMarker.style.opacity = "1";
+    moveLeftNavMarker(document.getElementById("message-bar-btn"));
+  } else if (calendarOpen) {
+    leftNavMarker.style.opacity = "1";
+    moveLeftNavMarker(document.getElementById("Kalender-siebar-btn"));
+  } else {
+    leftNavMarker.style.opacity = "0";
+  }
+}
+
 document.querySelectorAll(".nav-left > button").forEach((button) => {
   button.addEventListener("click", () => {
-    if (selectedNavButton === button) {
+    if (selectedNavButton === button && button.id !== "add-Event") {
       leftNavMarker.style.opacity = "0";
       selectedNavButton = null;
       return;

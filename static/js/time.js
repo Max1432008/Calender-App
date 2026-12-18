@@ -7,6 +7,21 @@ let JAHR = DATE.getFullYear();
 let MONAT = DATE.getMonth() + 1;
 let events = [];
 
+const monthNames = [
+  "Januar",
+  "Februar",
+  "März",
+  "April",
+  "Mai",
+  "Juni",
+  "Juli",
+  "August",
+  "September",
+  "Oktober",
+  "November",
+  "Dezember",
+];
+
 const prevMonthButton = document.getElementById("prev-month");
 const nextMonthButton = document.getElementById("next-month");
 const todayButton = document.getElementById("today");
@@ -38,23 +53,7 @@ function getDaysInMonth(jahr, month) {
 }
 
 function updateMonthTitle(jahr, month) {
-  const monthNames = [
-    "Januar",
-    "Februar",
-    "März",
-    "April",
-    "Mai",
-    "Juni",
-    "Juli",
-    "August",
-    "September",
-    "Oktober",
-    "November",
-    "Dezember",
-  ];
-
   //!typeText(monthName, `${monthNames[month - 1]} ${JAHR}`);
-
   //? Typewriter effect for month and year
   //? Aktuelliesieren Datum
   //monthName.textContent = `${monthNames[month - 1]} ${JAHR}`;
@@ -198,21 +197,6 @@ todayButton.addEventListener("click", () => {
 
 //!     Month LOOK       */
 
-const monthNames = [
-  "Januar",
-  "Februar",
-  "März",
-  "April",
-  "Mai",
-  "Juni",
-  "Juli",
-  "August",
-  "September",
-  "Oktober",
-  "November",
-  "Dezember",
-];
-
 const monthScroll = document.getElementById("month-scroll");
 
 function createMonthOptions() {
@@ -286,47 +270,74 @@ const yearScroll = document.getElementById("year-scroll");
 const yearNames = [];
 const heteYear = new Date().getFullYear();
 
-for (let i = 0; i < 10; i++) {
-  const year = heteYear - 5 + i;
-  if (!yearNames.includes(year.toString())) {
-    yearNames.push(year.toString());
+function For_scroll_year(startYear, endYear) {
+  for (let year = startYear; year <= endYear; year++) {
+    if (!yearNames.includes(String(year))) {
+      yearNames.push(String(year));
+    }
   }
 }
 
-yearNames.forEach((name, index) => {
-  const option = document.createElement("button");
-  option.className = "year-option";
-  option.textContent = name;
+For_scroll_year(heteYear - 10, heteYear + 10);
 
-  option.addEventListener("click", async () => {
-    yearScroll.querySelector(".active")?.classList.remove("active");
+function createYearOptions(startIndex = 0) {
+  yearNames.forEach((name, index) => {
+    if (index < startIndex) {
+      return;
+    }
 
-    option.classList.add("active");
+    const option = document.createElement("button");
+    option.className = "year-option";
+    option.textContent = name;
 
-    // JavaScript-Monate zählen von 0 bis 11.
-    const selectedMonth = index + 1;
-    JAHR = Number(option.textContent);
-    updateMonthTitle(JAHR, MONAT);
-    console.log("JAHR:", JAHR, "MONAT:", MONAT);
-    await create_calender_day();
+    option.addEventListener("click", async () => {
+      yearScroll.querySelector(".active")?.classList.remove("active");
 
-    console.log("Ausgewählter Monat:", selectedMonth, name);
+      option.classList.add("active");
+
+      JAHR = Number(option.textContent);
+
+      updateMonthTitle(JAHR, MONAT);
+
+      await create_calender_day();
+    });
+
+    yearScroll.appendChild(option);
   });
-
-  yearScroll.appendChild(option);
-});
+}
+createYearOptions();
 
 let scrollTimer_year;
 
+function Fast_Am_Ende() {
+  console.log("Fast am Ende – weitere Jahre laden");
+
+  const alteAnzahl = yearNames.length;
+
+  const letztesJahr = Number(yearNames[yearNames.length - 1]);
+
+  For_scroll_year(letztesJahr + 1, letztesJahr + 20);
+
+  createYearOptions(alteAnzahl);
+}
+
 yearScroll.addEventListener("scroll", () => {
   clearTimeout(scrollTimer_year);
+
+  const fastAmEnde =
+    yearScroll.scrollTop + yearScroll.clientHeight >=
+    yearScroll.scrollHeight - 100;
+
+  if (fastAmEnde) {
+    Fast_Am_Ende();
+  }
 
   // Kurz warten, bis das Scrollen eingerastet ist
   scrollTimer_year = setTimeout(() => {
     const feldMitte =
       yearScroll.getBoundingClientRect().top + yearScroll.clientHeight / 2;
 
-    let besterMonat = null;
+    let besterJahr = null;
     let kleinsterAbstand = Infinity;
 
     yearScroll.querySelectorAll(".year-option").forEach((jahr, index) => {
@@ -336,17 +347,17 @@ yearScroll.addEventListener("scroll", () => {
 
       if (abstand < kleinsterAbstand) {
         kleinsterAbstand = abstand;
-        besterMonat = { element: jahr, index };
+        besterJahr = { element: jahr, index };
       }
     });
 
-    if (besterMonat) {
+    if (besterJahr) {
       yearScroll.querySelector(".active")?.classList.remove("active");
 
-      besterMonat.element.classList.add("active");
+      besterJahr.element.classList.add("active");
 
-      const selectedMonth = besterMonat.index + 1;
-      console.log("Ausgewählter Monat:", selectedMonth);
+      const selectedYear = besterJahr.index + 1;
+      console.log("Ausgewähltes Jahr:", selectedYear);
     }
   }, 100);
 });

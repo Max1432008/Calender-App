@@ -152,6 +152,8 @@ function slide_message_bar_out() {
   calendar_sidebar.classList.add("sidebar-in");
   calendar_sidebar.classList.remove("sidebar-out");
   localStorage.setItem("sidebar_out", "false");
+
+  updateSidebarMarker();
 }
 
 // Siebar enfahren
@@ -166,6 +168,8 @@ message_btn.addEventListener("click", () => {
   if (message_bar_is_out) slide_message_bar_out();
   else slide_message_bar_in();
   console.log("sidebar_out:", message_bar_is_out);
+
+  updateSidebarMarker();
 });
 
 document.addEventListener("DOMContentLoaded", () => {

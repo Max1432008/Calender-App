@@ -1,4 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   const month_view = document.getElementById("month-view");
-  moveViewContent(month_view);
+  document.fonts.ready.then(() => {
+    requestAnimationFrame(() => moveViewContent(month_view, false));
+  });
 });

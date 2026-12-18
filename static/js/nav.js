@@ -115,15 +115,23 @@ function setupAllDayTimeInputs(sheet) {
   updateTimeInputs();
 }
 
-function moveViewContent(button) {
+function moveViewContent(button, animate = true) {
   const btnRect = button.getBoundingClientRect();
   const parentRect = calenderLook.getBoundingClientRect();
+
+  if (!animate) {
+    viewContent.style.transition = "none";
+  }
 
   viewContent.style.width = btnRect.width + 10 + "px";
   viewContent.style.height = btnRect.height + "px";
   viewContent.style.left = btnRect.left - parentRect.left - 7 + "px";
   viewContent.style.top = btnRect.top - parentRect.top - 2 + "px";
-  viewContent.style.transition = "all 0.3s ease";
+
+  if (!animate) {
+    viewContent.getBoundingClientRect();
+    viewContent.style.removeProperty("transition");
+  }
 }
 
 viewButtons.forEach((btn) => {
@@ -332,6 +340,9 @@ function select_sheet_create(sheet, container) {
       !select_button.contains(event.target) &&
       !placeResult
     ) {
+      console.log("close sheet");
+      updateSidebarMarker();
+
       hidden_sheet(select_append, select_append);
       document
         .querySelectorAll(".place-result-container")
@@ -345,6 +356,7 @@ function select_sheet_create(sheet, container) {
 add_Event_btn.addEventListener("click", (event) => {
   console.log("hier klick");
   event.stopPropagation();
+  updateSidebarMarker();
   if (!document.getElementById("more-calender-day")) {
     const klon = More_Envent_Info.content.cloneNode(true);
     const popup = klon.querySelector("#more-calender-day");
@@ -365,6 +377,7 @@ add_Event_btn.addEventListener("click", (event) => {
   } else {
     document.getElementById("more-calender-day").remove();
     selectedNavButton = null;
+    updateSidebarMarker();
     return;
   }
 });
@@ -383,14 +396,17 @@ document.addEventListener("click", (event) => {
   }
 });
 
+//! SEITE NEU LADEN !!!!
 document.addEventListener("DOMContentLoaded", () => {
+  const monthView = document.getElementById("month-view");
   const heute = new Date();
 
-  const monthView = document.getElementById("month-view");
-
-  if (monthView) {
-    moveViewContent(monthView);
-  }
+  document.documentElement.classList.add("sidebar-no-transition");
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.documentElement.classList.remove("sidebar-no-transition");
+    });
+  });
 
   //const heute = new Date("2026-10-31");
 
@@ -480,6 +496,7 @@ document.querySelectorAll(".nav-left > button").forEach((button) => {
 const initialButton = document.querySelector("#Kalender-siebar-btn");
 moveLeftNavMarker(initialButton);
 
+//! ÄNDERUNG DER SEITEN GRÖßE  !!!!
 window.addEventListener("resize", () => {
   const activeButton =
     document.querySelector(".nav-left > button.active") || initialButton;
@@ -489,9 +506,39 @@ window.addEventListener("resize", () => {
 
 let selectedNavButton = null;
 
+function updateSidebarMarker() {
+  const calendarOpen = localStorage.getItem("sidebar_out") === "true";
+  const messagesOpen = localStorage.getItem("message_bar_out") === "true";
+
+  if (messagesOpen) {
+    leftNavMarker.style.opacity = "1";
+    moveLeftNavMarker(document.getElementById("message-bar-btn"));
+  } else if (calendarOpen) {
+    leftNavMarker.style.opacity = "1";
+    moveLeftNavMarker(document.getElementById("Kalender-siebar-btn"));
+  } else {
+    leftNavMarker.style.opacity = "0";
+  }
+}
+
+function updateSidebarMarker() {
+  const calendarOpen = localStorage.getItem("sidebar_out") === "true";
+  const messagesOpen = localStorage.getItem("message_bar_out") === "true";
+
+  if (messagesOpen) {
+    leftNavMarker.style.opacity = "1";
+    moveLeftNavMarker(document.getElementById("message-bar-btn"));
+  } else if (calendarOpen) {
+    leftNavMarker.style.opacity = "1";
+    moveLeftNavMarker(document.getElementById("Kalender-siebar-btn"));
+  } else {
+    leftNavMarker.style.opacity = "0";
+  }
+}
+
 document.querySelectorAll(".nav-left > button").forEach((button) => {
   button.addEventListener("click", () => {
-    if (selectedNavButton === button) {
+    if (selectedNavButton === button && button.id !== "add-Event") {
       leftNavMarker.style.opacity = "0";
       selectedNavButton = null;
       return;

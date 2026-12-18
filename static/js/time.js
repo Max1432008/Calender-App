@@ -313,11 +313,8 @@ function Fast_Am_Ende() {
   console.log("Fast am Ende – weitere Jahre laden");
 
   const alteAnzahl = yearNames.length;
-
   const letztesJahr = Number(yearNames[yearNames.length - 1]);
-
   For_scroll_year(letztesJahr + 1, letztesJahr + 20);
-
   createYearOptions(alteAnzahl);
 }
 

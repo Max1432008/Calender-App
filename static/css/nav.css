@@ -117,6 +117,70 @@ nav button > img {
   font-size: 20px;
   font-weight: 700;
   color: var(--text-primary);
+
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 18px 15px;
+
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(155, 110, 255, 0.3);
+  border-radius: 14px;
+
+  color: #f1efff;
+  font-size: 24px;
+  font-weight: 600;
+
+  outline: none;
+
+  transition: all 0.25s ease;
+}
+
+/* Placeholder */
+.search-result-title::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+/* Beim Anklicken */
+.search-result-title:focus {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: #9b70ff;
+  box-shadow: 0 0 15px rgba(155, 112, 255, 0.2);
+}
+
+.search-event-popup.is-loading .title-input,
+.search-event-popup.is-loading .place-input,
+.search-event-popup.is-loading .textarea-more,
+.search-event-popup.is-loading .event-card .row {
+  color: transparent;
+  pointer-events: none;
+  border-radius: 12px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.18) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+.search-event-popup.is-loading input::placeholder,
+.search-event-popup.is-loading textarea::placeholder {
+  color: transparent;
+}
+
+.search-event-popup.is-loading .event-card .row * {
+  opacity: 0;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
 }
 
 #search-append-container {

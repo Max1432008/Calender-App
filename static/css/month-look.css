@@ -409,6 +409,75 @@ body {
   pointer-events: auto;
 }
 
+.ai-form-loader {
+  position: absolute;
+  z-index: 5;
+  inset: 62px 10px 10px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(15, 17, 31, 0.72);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  cursor: progress;
+}
+
+.ai-form-loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.ai-form-loader-card > span:not(.ai-form-spinner) {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.ai-form-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  border-top-color: var(--entry-1);
+  border-radius: 50%;
+  animation: ai-form-spin 0.8s linear infinite;
+}
+
+.ai-form-progress {
+  width: min(220px, 60vw);
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.ai-form-progress > span {
+  display: block;
+  width: 38%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--entry-1);
+  animation: ai-form-progress 1.2s ease-in-out infinite;
+}
+
+@keyframes ai-form-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ai-form-progress {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(280%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-form-spinner,
+  .ai-form-progress > span {
+    animation-duration: 3s;
+  }
+}
+
 .select-append {
   position: absolute;
   transform: translateX(100%);

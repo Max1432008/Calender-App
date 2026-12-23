@@ -1,18 +1,5 @@
-.week-grid {
-  display: grid;
-  position: absolute;
-  width: 100%;
-  grid-template-columns: 60px 1fr; /* Uhrzeiten-Spalte + Tages-Spalte */
-  grid-template-rows: repeat(24, 60px); /* 24 Stunden, je 60px hoch */
-  height: calc(100vh - 250px); /* Höhe des Viewports minus Header und Footer */
-  overflow-y: auto; /* Scrollen, wenn Inhalt größer als Viewport */
-  gap: 1px; /* Abstand zwischen den Zellen */
-  margin-top : 20px;
-}
-
 .time-label {
   grid-column: 1;
-  border-top: 1px solid var(--border);
   font-size: 12px;
   color: var(--text-secondary);
   text-align: right;
@@ -26,9 +13,104 @@
 
 .hour-line {
   grid-column: 2;
-  border-top: 1px solid var(--border);
+}
+.time-label {
+  grid-column: 1;
+}
+
+.day-column {
+  grid-row: 1 / -1; /* von oben bis unten */
+  position: relative;
+  border-radius: 8px;
+
+  /* inneres Styling*/
+  display: flex;
+  justify-content: start;
+  align-items: start;
+  flex-direction: row;
+}
+
+.termin:hover {
+  transform: scale(1.02);
+  background: color-mix(
+    in srgb,
+    var(--kalender-farbe, var(--entry-14)) 21%,
+    transparent
+  );
+  border-left: 4px solid var(--entry-14);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--glass-shadow);
+}
+
+.termin {
+  position: absolute;
+  width: 85%;
+  border-radius: 5px;
+  padding: 8px;
+  font-size: 1.2rem;
+
+  transition: all 0.2s ease;
+
+  /*button settings*/
+  border: 1px solid transparent;
+  background: color-mix(
+    in srgb,
+    var(--kalender-farbe, var(--entry-14)) 20%,
+    transparent
+  );
+  border-left: 4px solid var(--entry-14);
+  color: var(--text-primary);
+}
+
+#Zahnarzt {
+  top: 30px; /* Start */
+  height: 70px; /* Dauer */
+}
+
+#Montag {
+  top: 200px; /* Start */
+  height: 700px; /* Dauer */
+}
+
+#Hochzeit {
+  top: 600px; /* 10:00 Uhr */
+  height: 120px;
 }
 
 .grid-container-weekDays {
-  margin-left: 200px;
+  display: grid;
+  box-sizing: border-box;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: 100%;
+  margin: 0;
+  padding-left: 60px;
+  column-gap: 0;
+}
+
+.grid-container {
+  display: block;
+  width: 100%;
+}
+
+.week-grid {
+  display: grid;
+  grid-template-columns: 60px repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(24, 60px);
+  width: 100%;
+}
+
+@media (min-width: 1300px) {
+  .grid-container-weekDays,
+  .week-grid {
+    width: 100%;
+  }
+}
+
+@media (max-width: 1299px) {
+  .grid-container-weekDays,
+  .week-grid {
+    width: 1300px;
+    min-width: 1300px;
+  }
 }

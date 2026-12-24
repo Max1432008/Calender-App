@@ -446,8 +446,11 @@ const week_view = document.getElementById("week-view");
 const day_view = document.getElementById("day-view");
 const year_view = document.getElementById("year-view");
 
+const grid_container = document.querySelector(".grid-container");
+
 month_view.addEventListener("click", () => {
   moveViewContent(month_view);
+  grid_container.classList.add("move-to-left");
   setTimeout(() => {
     window.location.href = "/month-look";
   }, 300);
@@ -455,6 +458,8 @@ month_view.addEventListener("click", () => {
 
 week_view.addEventListener("click", () => {
   moveViewContent(week_view);
+  grid_container.classList.add("move-to-left");
+
   setTimeout(() => {
     window.location.href = "/week-look";
   }, 300);
@@ -462,6 +467,8 @@ week_view.addEventListener("click", () => {
 
 day_view.addEventListener("click", () => {
   moveViewContent(day_view);
+  grid_container.classList.add("move-to-left");
+
   setTimeout(() => {
     window.location.href = "/day-look";
   }, 300);
@@ -469,6 +476,8 @@ day_view.addEventListener("click", () => {
 
 year_view.addEventListener("click", () => {
   moveViewContent(year_view);
+  grid_container.classList.add("move-to-left");
+
   setTimeout(() => {
     window.location.href = "/year-look";
   }, 300);

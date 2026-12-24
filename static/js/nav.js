@@ -424,20 +424,6 @@ document.addEventListener("DOMContentLoaded", () => {
       top: kalenderContainer.scrollHeight + 1,
       behavior: "instant",
     });
-    console.log({
-      left: kalenderContainer.scrollLeft,
-      overflowX: getComputedStyle(kalenderContainer).overflowX,
-      direction: getComputedStyle(kalenderContainer).direction,
-      width: kalenderContainer.getBoundingClientRect().width,
-      scrollWidth: kalenderContainer.scrollWidth,
-    });
-
-    console.log(
-      kalenderContainer,
-      getComputedStyle(kalenderContainer).overflowX,
-      kalenderContainer.scrollWidth,
-      kalenderContainer.clientWidth,
-    );
   }
 });
 
@@ -448,39 +434,53 @@ const year_view = document.getElementById("year-view");
 
 const grid_container = document.querySelector(".grid-container");
 
-month_view.addEventListener("click", () => {
-  moveViewContent(month_view);
-  grid_container.classList.add("move-to-left");
-  setTimeout(() => {
-    window.location.href = "/month-look";
-  }, 300);
-});
+const calendarViews = [
+  { button: day_view, path: "/day-look" },
+  { button: week_view, path: "/week-look" },
+  { button: month_view, path: "/month-look" },
+  { button: year_view, path: "/year-look" },
+];
 
-week_view.addEventListener("click", () => {
-  moveViewContent(week_view);
-  grid_container.classList.add("move-to-left");
+const entryDirection = sessionStorage.getItem("calendar-view-entry-direction");
+sessionStorage.removeItem("calendar-view-entry-direction");
 
-  setTimeout(() => {
-    window.location.href = "/week-look";
-  }, 300);
-});
+grid_container.animate(
+  [
+    {
+      transform:
+        entryDirection === "from-left"
+          ? "translateX(-100%)"
+          : "translateX(100%)",
+    },
+    { transform: "translateX(0)" },
+  ],
+  { duration: 200, easing: "ease" },
+);
 
-day_view.addEventListener("click", () => {
-  moveViewContent(day_view);
-  grid_container.classList.add("move-to-left");
+calendarViews.forEach((targetView, targetIndex) => {
+  targetView.button.addEventListener("click", () => {
+    const currentIndex = calendarViews.findIndex(
+      (view) => view.path === window.location.pathname,
+    );
 
-  setTimeout(() => {
-    window.location.href = "/day-look";
-  }, 300);
-});
+    if (currentIndex === targetIndex) {
+      return;
+    }
 
-year_view.addEventListener("click", () => {
-  moveViewContent(year_view);
-  grid_container.classList.add("move-to-left");
+    sessionStorage.setItem(
+      "calendar-view-entry-direction",
+      targetIndex > currentIndex ? "from-right" : "from-left",
+    );
 
-  setTimeout(() => {
-    window.location.href = "/year-look";
-  }, 300);
+    grid_container.classList.remove("move-to-left", "move-to-right");
+    grid_container.classList.add(
+      targetIndex > currentIndex ? "move-to-left" : "move-to-right",
+    );
+
+    setTimeout(() => {
+      window.location.href = targetView.path;
+    }, 200);
+  });
 });
 
 const navLeft = document.querySelector(".nav-left");

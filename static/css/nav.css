@@ -806,10 +806,10 @@ hr {
 
 .move-to-left {
   transform: translateX(-100%);
-  transition: transform 0.5s ease;
+  transition: transform 0.2s ease;
 }
 
 .move-to-right {
   transform: translateX(100%);
-  transition: transform 0.5s ease;
+  transition: transform 0.2s ease;
 }

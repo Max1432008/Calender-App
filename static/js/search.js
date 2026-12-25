@@ -109,8 +109,7 @@ function append_Event_search(eventData) {
     eventData.repeat ?? "Nie";
   insertedPopup.querySelector(".hole-day-checkbox").checked =
     eventData.hole_day ?? false;
-  insertedPopup.querySelector(".textarea-more").value =
-    eventData.content ?? "";
+  insertedPopup.querySelector(".textarea-more").value = eventData.content ?? "";
 }
 
 async function create_search_result(searchTerm) {

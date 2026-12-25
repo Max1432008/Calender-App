@@ -135,6 +135,8 @@ async function initCalendar() {
 
 initCalendar();
 
+//! SPRING DATES NEXT/ BEFORE/ TODAY
+
 async function next_month() {
   MONAT += 1;
   if (MONAT > 12) {

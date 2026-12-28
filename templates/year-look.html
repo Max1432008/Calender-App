@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="/static/css/color.css" />
+    <link rel="stylesheet" href="/static/css/month-look.css" />
+    <link rel="stylesheet" href="/static/css/week-look.css" />
+    <link rel="stylesheet" href="/static/css/nav.css" />
+    <link rel="stylesheet" href="/static/css/sidebar.css" />
+    <link rel="stylesheet" href="/static/css/glass.css" />
+
+    <link rel="stylesheet" href="/static/css/message-bar.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Oswald:wght@200..700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="app-layout">
+      <aside class="message-bar sidebar" id="message-bar">
+        <div class="sidebar-section">
+          <h3>Message</h3>
+          <div id="append_notification"></div>
+        </div>
+      </aside>
+      <aside class="sidebar" id="Kalender-sidbar">
+        <div class="sidebar-section">
+          <h3>Navigation</h3>
+
+          <button id="Mitteilungen">Ich erlaube Mitteilungen</button>
+
+          <button class="sidebar-item">📅 Kalender</button>
+          <button class="sidebar-item">📝 Aufgaben</button>
+          <button class="sidebar-item">👤 Profil</button>
+          <button class="sidebar-item">⚙ Einstellungen</button>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="kalender-headline">
+            <h3>Kalender</h3>
+            <div id="add-kalender-container">
+              <button id="add-kalender">
+                <img src="/static/img/Plus.svg" alt="" />
+              </button>
+
+              <div class="sheet" id="sheet">
+                <div class="top-bar">
+                  <div class="top-bar-left">
+                    <button class="icon-btn close-sheet-btn">
+                      <img
+                        class="icon-btn-img"
+                        src="/static/img/close.svg"
+                        alt=""
+                      />
+                      <!--<svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#fff"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                      >
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                      </svg>
+                    --></button>
+                    <button
+                      id="back-button"
+                      class="icon-btn"
+                      aria-label="Zurück"
+                    >
+                      <img
+                        class="icon-btn-img img-back"
+                        src="/static/img/back.svg"
+                        alt=""
+                      />
+                      <!--  <svg
+                        viewBox="0 0 24 24"
+                        width="24"
+                        height="24"
+                        fill="none"
+                        stroke="#fff"
+                        stroke-width="5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M15 18l-6-6 6-6" />
+                      </svg>
+                    --></button>
+                  </div>
+
+                  <h1>Hinzufügen</h1>
+
+                  <button class="icon-btn check-btn" id="save-btn">
+                    <img
+                      class="icon-btn-img"
+                      src="/static/img/check.svg"
+                      alt=""
+                    />
+                    <!--
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#fff"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  --></button>
+                </div>
+
+                <div id="sheet-append"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="calendar-list">
+            <button class="sidebar-item">
+              <label class="custom-checkbox">
+                <input type="checkbox" />
+                <span class="checkmark"></span>
+                <span class="text">Kalender</span>
+                <div class="details-around">h</div>
+              </label>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-content">
+        <nav class="nav">
+          <div class="nav-left glass">
+            <button id="Kalender-siebar-btn">
+              <img src="/static/img/calender.svg" alt="" />
+            </button>
+            <button id="message-bar-btn">
+              <img src="/static/img/tray-box.svg" alt="" />
+              <div class="notification-point">
+                <p id="number-messages">2</p>
+              </div>
+            </button>
+            <button id="add-Event">
+              <img src="/static/img/Plus.svg" alt="" />
+            </button>
+            <div id="append-Event"></div>
+            <div class="glass" id="view-left-nav"></div>
+          </div>
+
+          <div class="calender-look glass">
+            <button id="day-view">Tag</button
+            ><button id="week-view">Woche</button
+            ><button id="month-view">Monat</button
+            ><button id="year-view">Jahr</button>
+            <div id="view-content" class="glass"></div>
+          </div>
+
+          <div class="nav-right">
+            <div class="search-container">
+              <button id="search-button" class="glass">
+                <img class="search-icon" src="/static/img/search.svg" alt="" />
+              </button>
+              <input
+                class="glass"
+                id="search-input"
+                type="search"
+                placeholder="Suche..."
+              />
+              <div id="search-append" class="glass">
+                <div id="search-append-container"></div>
+              </div>
+            </div>
+            <button id="profil-button">
+              <span class="profile-name">Benutzer Name </span>
+              <div class="profile-avatar glass"></div>
+            </button>
+          </div>
+        </nav>
+
+        <div class="under-nav">
+          <div id="month-title">
+            <div>
+              <div class="month-scroll-container">
+                <div class="month-scroll" id="month-scroll"></div>
+                <div class="year-scroll" id="year-scroll"></div>
+              </div>
+            </div>
+          </div>
+          <div class="nav-buttons">
+            <button id="prev-month" class="nav-button glass">
+              <img src="/static/img/links_pfeil.svg" alt="" />
+            </button>
+            <button id="today" class="nav-button glass">Heute</button>
+            <button id="next-month" class="nav-button glass">
+              <img src="/static/img/rechts_pfeil.svg" alt="" />
+            </button>
+          </div>
+        </div>
+
+        <div class="scroll-calender-day">
+          <div class="grid-container-weekDays">
+            <div class="Week-day">Montag</div>
+            <div class="Week-day">Dienstag</div>
+            <div class="Week-day">Mittwoch</div>
+            <div class="Week-day">Donnerstag</div>
+            <div class="Week-day">Freitag</div>
+            <div class="Week-day">Samstag</div>
+            <div class="Week-day">Sonntag</div>
+          </div>
+          <div class="grid-container" id="grid-container">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--*-->
+    <!--*-->
+    <!--* hier beginnen die Templates  -->
+    <!--*-->
+
+    <!-- Template für die Kalender Typen -->
+    <template id="calender-item-template">
+      <button class="sidebar-item" data-color="1">
+        <label class="custom-checkbox">
+          <input type="checkbox" class="glass" checked />
+          <span class="checkmark"></span>
+          <span class="text"></span>
+        </label>
+        <div class="details-around">
+          <div class="details-circle"></div>
+          <div class="details-circle"></div>
+          <div class="details-circle"></div>
+        </div>
+      </button>
+    </template>
+
+    <template id="notification-template">
+      <div class="notification">
+        <div class="profile-avatar glass avatar"></div>
+
+        <h2 class="notification-title">Helferfest SPO</h2>
+
+        <p class="notification-description description">
+          Zu „THW - Ralf“ hinzugefügt von Oldehus Ralf
+        </p>
+
+        <p class="date-notification">Sa. 23. Jan. um 18:00 Uhr</p>
+
+        <div class="button-row">
+          <button id="delete-mesage" class="btn-message">Ablehnen</button>
+          <button id="check-new-event" class="btn-message">OK</button>
+        </div>
+      </div>
+    </template>
+
+    <template id="search-append-template">
+      <div class="container-ai-search">
+        <div class="head-ai-search">
+          <h2>Suchergebnisse</h2>
+          <button class="AI-suche" type="button">
+            <span class="ai-suche-icon">✦</span>
+            <span>AI Suche</span>
+          </button>
+        </div>
+        <input
+          class="search-result-title"
+          type="text"
+          aria-label="Suchanfrage für AI"
+        />
+        <div class="search-answer"></div>
+        <button class="create-event" type="button">Event erstellen</button>
+      </div>
+    </template>
+
+    <template id="event-template">
+      <div class="event" data-event-id="">
+        <div class="event-color"></div>
+        <div class="event-details">
+          <h3 class="event-title"></h3>
+          <p class="event-time"></p>
+        </div>
+      </div>
+    </template>
+
+    <!-- Templates NEUEN KALENDER erstellen -->
+    <template id="template-new-kalender-side">
+      <div class="section-label">Kalender Name</div>
+      <div class="row">
+        <input
+          type="text"
+          class="kalender-input kalender-name"
+          placeholder="Kalendername"
+          autofocus
+        />
+      </div>
+
+      <div class="section-label">Geteilt mit</div>
+      <div class="row link">
+        <div class="left">
+          <svg
+            class="person-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#ff3b30"
+            stroke-width="1.8"
+          >
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
+          </svg>
+          <input
+            class="kalender-input shared-with"
+            type="text"
+            placeholder="Neue Person"
+          />
+        </div>
+      </div>
+
+      <div class="section-label">Farbe</div>
+      <button class="button-color">
+        <div class="row-left">
+          <span class="dot"></span>
+          <span class="write-color">Farbe wählen</span>
+        </div>
+        <span class="chevron">›</span>
+      </button>
+      <div class="delete-container">
+        <button id="delete-kalender" class="delete-kalender">
+          Kalender entfernen
+        </button>
+      </div>
+    </template>
+
+    <!-- Templates FARBAUSWAHL für neuen Kalender -->
+    <template id="new-kalender-color">
+      <div class="rect-around-color">
+        <button class="color-btn kalender-btn">
+          <div class="circle"></div>
+          <span class="color-name">Grün</span>
+        </button>
+        <div class="hr-container">
+          <hr class="color-hr" />
+        </div>
+      </div>
+    </template>
+
+    <!-- Templates SEARCH ERGEBNISSE -->
+    <template id="search-append-template">
+      <div class="container-ai-search">
+        <div class="head-ai-search">
+          <h2>Suchergebnisse</h2>
+          <button class="AI-suche" type="button">
+            <span class="ai-suche-icon">✦</span>
+            <span>AI Suche</span>
+          </button>
+        </div>
+
+        <input class="search-result-title" type="text" />
+        <div class="search-answer"></div>
+        <button class="create-event">Event erstellen</button>
+      </div>
+    </template>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/static/js/calendar-colors.js"></script>
+    <script src="/static/js/main_settings.js"></script>
+    <script src="/static/js/search.js"></script>
+    <script src="/static/js/time-year.js"></script>
+    <script src="/static/js/nav.js"></script>
+    <script src="/static/js/nav-year.js"></script>
+    <script src="/static/js/year-look.js"></script>
+    <script src="/static/js/profil.js"></script>
+    <script src="/static/js/Kalender-sidbar.js"></script>
+    <script src="/static/js/message-bar.js"></script>
+
+    <script src="/static/js/glass.js"></script>
+  </body>
+</html>

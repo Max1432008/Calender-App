@@ -8,19 +8,6 @@ let MONAT = DATE.getMonth() + 1;
 let events = [];
 let week_count = 0;
 
-function getMonday(datum) {
-  const tag = datum.getDay(); // 0 = Sonntag
-  const seitMontag = (tag + 6) % 7; // 👉 du: der Trick mit + 6 und % 7
-  const montag = new Date(datum);
-  // 👉 du: seitMontag Tage abziehen (setDate)
-  montag.setDate(montag.getDate() - seitMontag);
-  const montag_date = montag.toLocaleDateString("de-DE");
-  return montag_date;
-}
-
-const WEEK = getMonday(DATE);
-window.alert(WEEK);
-
 function getCalendarWeek(datum) {
   const date = new Date(datum);
 
@@ -33,8 +20,16 @@ function getCalendarWeek(datum) {
   return Math.ceil((tage + 1) / 7);
 }
 
-const woche = getCalendarWeek(DATE);
-console.log(`KW ${woche}`);
+function getWeekStart(datum) {
+  const weekStart = new Date(datum);
+  const daysSinceMonday = (weekStart.getDay() + 6) % 7;
+  weekStart.setDate(weekStart.getDate() - daysSinceMonday);
+  weekStart.setHours(0, 0, 0, 0);
+  return weekStart;
+}
+
+let selectedWeekDate = getWeekStart(DATE);
+let WEEK = getCalendarWeek(selectedWeekDate);
 
 const monthNames = [
   "Januar",
@@ -74,63 +69,217 @@ todayButton.addEventListener("animationend", () => {
 
 //!!!       ––––––––
 
-async function next_month() {
-  WEEK += 1;
-  if (WEEK > 7) {
-    WEEK = 1;
-    MONAT += 1;
-  }
-  current_YEAR_and_MONTH(JAHR, WEEK);
-  //await create_calender_day();
+function changeWeek(offset) {
+  selectedWeekDate.setDate(selectedWeekDate.getDate() + offset * 7);
+  WEEK = getCalendarWeek(selectedWeekDate);
+  JAHR = selectedWeekDate.getFullYear();
+  MONAT = selectedWeekDate.getMonth() + 1;
+
+  current_YEAR_and_MONTH(JAHR, MONAT);
 }
 
-async function prev_month() {
-  WEEK -= 1;
-  MONAT;
-  if (WEEK < 1) {
-    WEEK = 12;
-    MONAT -= 1;
-  }
-  current_YEAR_and_MONTH(JAHR, WEEK);
-  //await create_calender_day();
+function next_week() {
+  changeWeek(1);
 }
 
-async function today_month() {
-  const heute = new Date();
-  //!const heute = new Date("2026-10-10");
+function prev_week() {
+  changeWeek(-1);
+}
 
-  const aktuellerMonat = heute.getMonth() + 1;
-  const aktuellesJahr = heute.getFullYear();
-
-  WEEK = aktuellerMonat;
-  JAHR = aktuellesJahr;
-  console.log(aktuellerMonat);
-  console.log(aktuellesJahr);
-
-  current_YEAR_and_MONTH(JAHR, WEEK);
-  //await create_calender_day();
+function today_week() {
+  selectedWeekDate = getWeekStart(new Date());
+  WEEK = getCalendarWeek(selectedWeekDate);
+  JAHR = selectedWeekDate.getFullYear();
+  MONAT = selectedWeekDate.getMonth() + 1;
+  current_YEAR_and_MONTH(JAHR, MONAT);
 }
 
 prevMonthButton.addEventListener("click", () => {
-  // Logic to go to the previous month
+  // Zur vorherigen Woche wechseln
   prevMonthButton.classList.add("nav-button-moveLeft");
 
-  prev_month();
+  prev_week();
 });
 
 nextMonthButton.addEventListener("click", () => {
-  // Logic to go to the next month
+  // Zur nächsten Woche wechseln
   nextMonthButton.classList.add("nav-button-moveRight");
 
-  next_month();
+  next_week();
 });
 
 todayButton.addEventListener("click", () => {
-  // Logic to go to today's date
+  // Zur aktuellen Woche zurückkehren
   todayButton.classList.add("nav-button-moveToday");
 
-  today_month();
+  today_week();
 });
+
+//!     Month LOOK       */
+
+const monthScroll = document.getElementById("month-scroll");
+
+function createMonthOptions() {
+  monthNames.forEach((name, index) => {
+    const option = document.createElement("button");
+    option.className = "month-option";
+    option.textContent = name;
+
+    option.dataset.month = (index % 12) + 1;
+
+    option.addEventListener("click", async () => {
+      monthScroll.querySelector(".active")?.classList.remove("active");
+
+      option.classList.add("active");
+
+      // JavaScript-Monate zählen von 0 bis 11.
+      const selectedMonth = index + 1;
+      MONAT = index + 1; // MONAT zählt von 1 bis 12
+      updateMonthTitle(JAHR, MONAT);
+      await create_calender_day();
+
+      console.log("Ausgewählter Monat:", selectedMonth, name);
+    });
+
+    monthScroll.appendChild(option);
+  });
+}
+for (let i = 0; i < 3; i++) {
+  createMonthOptions();
+}
+
+let scrollTimer;
+
+monthScroll.addEventListener("scroll", () => {
+  clearTimeout(scrollTimer);
+
+  // Kurz warten, bis das Scrollen eingerastet ist
+  scrollTimer = setTimeout(() => {
+    const feldMitte =
+      monthScroll.getBoundingClientRect().top + monthScroll.clientHeight / 2;
+
+    let besterMonat = null;
+    let kleinsterAbstand = Infinity;
+
+    monthScroll.querySelectorAll(".month-option").forEach((monat, index) => {
+      const monatMitte =
+        monat.getBoundingClientRect().top + monat.offsetHeight / 2;
+      const abstand = Math.abs(feldMitte - monatMitte);
+
+      if (abstand < kleinsterAbstand) {
+        kleinsterAbstand = abstand;
+        besterMonat = { element: monat, index };
+      }
+    });
+
+    if (besterMonat) {
+      monthScroll.querySelector(".active")?.classList.remove("active");
+
+      besterMonat.element.classList.add("active");
+
+      const selectedMonth = besterMonat.index + 1;
+      console.log("Ausgewählter Monat:", selectedMonth);
+    }
+  }, 100);
+});
+
+//!     Year LOOK       */
+
+const yearScroll = document.getElementById("year-scroll");
+
+const yearNames = [];
+const heteYear = new Date().getFullYear();
+
+function For_scroll_year(startYear, endYear) {
+  for (let year = startYear; year <= endYear; year++) {
+    if (!yearNames.includes(String(year))) {
+      yearNames.push(String(year));
+    }
+  }
+}
+
+For_scroll_year(heteYear - 10, heteYear + 10);
+
+function createYearOptions(startIndex = 0) {
+  yearNames.forEach((name, index) => {
+    if (index < startIndex) {
+      return;
+    }
+
+    const option = document.createElement("button");
+    option.className = "year-option";
+    option.textContent = name;
+
+    option.addEventListener("click", async () => {
+      yearScroll.querySelector(".active")?.classList.remove("active");
+
+      option.classList.add("active");
+
+      JAHR = Number(option.textContent);
+
+      updateMonthTitle(JAHR, MONAT);
+
+      await create_calender_day();
+    });
+
+    yearScroll.appendChild(option);
+  });
+}
+createYearOptions();
+
+let scrollTimer_year;
+
+function Fast_Am_Ende() {
+  console.log("Fast am Ende – weitere Jahre laden");
+
+  const alteAnzahl = yearNames.length;
+  const letztesJahr = Number(yearNames[yearNames.length - 1]);
+  For_scroll_year(letztesJahr + 1, letztesJahr + 20);
+  createYearOptions(alteAnzahl);
+}
+
+yearScroll.addEventListener("scroll", () => {
+  clearTimeout(scrollTimer_year);
+
+  const fastAmEnde =
+    yearScroll.scrollTop + yearScroll.clientHeight >=
+    yearScroll.scrollHeight - 100;
+
+  if (fastAmEnde) {
+    Fast_Am_Ende();
+  }
+
+  // Kurz warten, bis das Scrollen eingerastet ist
+  scrollTimer_year = setTimeout(() => {
+    const feldMitte =
+      yearScroll.getBoundingClientRect().top + yearScroll.clientHeight / 2;
+
+    let besterJahr = null;
+    let kleinsterAbstand = Infinity;
+
+    yearScroll.querySelectorAll(".year-option").forEach((jahr, index) => {
+      const jahrMitte =
+        jahr.getBoundingClientRect().top + jahr.offsetHeight / 2;
+      const abstand = Math.abs(feldMitte - jahrMitte);
+
+      if (abstand < kleinsterAbstand) {
+        kleinsterAbstand = abstand;
+        besterJahr = { element: jahr, index };
+      }
+    });
+
+    if (besterJahr) {
+      yearScroll.querySelector(".active")?.classList.remove("active");
+
+      besterJahr.element.classList.add("active");
+
+      const selectedYear = besterJahr.index + 1;
+      console.log("Ausgewähltes Jahr:", selectedYear);
+    }
+  }, 100);
+});
+
+//*!     Scroll to current year and month       */
 
 function current_YEAR_and_MONTH(correct_year, correct_monat) {
   // correct_year and correct_monat are already the calendar's selected values.
@@ -156,3 +305,9 @@ function current_YEAR_and_MONTH(correct_year, correct_monat) {
     monatElement.scrollIntoView({ block: "center", behavior: "smooth" });
   }
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  const month_view = document.getElementById("month-view");
+  moveViewContent(month_view);
+  current_YEAR_and_MONTH(JAHR, MONAT);
+});

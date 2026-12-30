@@ -311,3 +311,220 @@ document.addEventListener("DOMContentLoaded", () => {
   moveViewContent(month_view);
   current_YEAR_and_MONTH(JAHR, MONAT);
 });
+
+//! Postion Termin
+
+function positionTermin(element, start, end) {
+  if (!element) {
+    console.error(`Kein Element mit der ID "${id}" gefunden`);
+    return;
+  }
+  const toMinutes = (time) => {
+    const [hours, minutes] = time.split(":").map(Number);
+    return hours * 60 + minutes;
+  };
+
+  const startMinutes = toMinutes(start);
+  const endMinutes = toMinutes(end);
+
+  element.style.top = `${startMinutes}px`;
+  element.style.height = `${endMinutes - startMinutes}px`;
+}
+
+//! positionTermin(document.querySelector("#Hochzeit"), "15:00", "18:00");
+
+// GET EVENT DATA
+function sortEventsByTime(events) {
+  return events.sort((a, b) => new Date(a.day_start) - new Date(b.day_start));
+}
+
+async function upload_kalender_typen() {
+  const response = await fetch("/get-event-typen");
+
+  if (!response.ok) {
+    console.error("Fehler beim Laden der Events:", response.status);
+    return [];
+  }
+
+  const data_event = await response.json();
+
+  if (!Array.isArray(data_event.message)) {
+    console.error("/get-event-typen liefert kein Array:", data_event);
+    return [];
+  }
+
+  return sortEventsByTime(data_event.message);
+}
+
+async function loadEvents() {
+  const neueEvents = await upload_kalender_typen();
+
+  console.log("NEUE EVENTS:", neueEvents);
+  console.log("IST ARRAY:", Array.isArray(neueEvents));
+
+  events = neueEvents;
+  console.log("EVENTS GELADEN:", events);
+}
+
+async function create_calender_day() {
+  start = 0;
+  week_count = 0;
+
+  let { tage: max_month_days, firstDay } = getDaysInMonth(JAHR, MONAT);
+
+  const grid = document.getElementById("grid-container");
+
+  while (grid.children.length > 0) {
+    grid.removeChild(grid.lastElementChild);
+  }
+
+  while (start < firstDay) {
+    const placeholder = document.createElement("div");
+    placeholder.classList.add("empty-day");
+    grid.appendChild(placeholder);
+    start += 1;
+  }
+
+  while (month_count <= max_month_days - 1) {
+    month_count += 1;
+
+    const template = document.getElementById("calender-day");
+    const klon = template.content.cloneNode(true);
+
+    const container_calender = klon.querySelector(".container-calender");
+
+    const calender_day = container_calender.querySelector(".date-headline");
+
+    calender_day.textContent = month_count;
+
+    const WochenendPosition = (firstDay + month_count - 1) % 7;
+
+    if (WochenendPosition == 5 || WochenendPosition == 6) {
+      container_calender.style.backgroundColor = "var(--border-weekend)";
+    }
+
+    if (month_count == DAY && MONAT == TODAY_MONAT && JAHR == TODAY_JAHR) {
+      container_calender.style.backgroundColor = "var(--today-bg)";
+      container_calender.style.border = "1px solid var(--today-border)";
+    }
+
+    grid.appendChild(klon);
+
+    await renderEventsForDay(
+      container_calender,
+      JAHR,
+      MONAT,
+      month_count,
+      events,
+    );
+  }
+  document.querySelector(".scroll-calender-day").scrollTop = 0;
+}
+
+async function initCalendar() {
+  await loadEvents();
+  await create_calender_day();
+}
+
+// ! CHAT
+
+const termine = [
+  {
+    id: "termin-1",
+    wochentag: "Montag",
+    name: "Zahnarzt",
+    start: "15:00",
+    ende: "18:00",
+  },
+  {
+    id: "termin-2",
+    wochentag: "Montag",
+    name: "Montag",
+    start: "09:00",
+    ende: "10:00",
+  },
+  {
+    id: "termin-3",
+    wochentag: "Dienstag",
+    name: "Zahnarzt",
+    start: "15:00",
+    ende: "18:00",
+  },
+  {
+    id: "termin-4",
+    wochentag: "Mittwoch",
+    name: "Zahnarzt",
+    start: "15:00",
+    ende: "18:00",
+  },
+  {
+    id: "termin-5",
+    wochentag: "Donnerstag",
+    name: "Zahnarzt",
+    start: "15:00",
+    ende: "18:00",
+  },
+  {
+    id: "termin-6",
+    wochentag: "Freitag",
+    name: "Hochzeit",
+    start: "15:00",
+    ende: "18:00",
+  },
+  {
+    id: "termin-7",
+    wochentag: "Samstag",
+    name: "Hochzeit",
+    start: "10:00",
+    ende: "18:00",
+  },
+  {
+    id: "termin-8",
+    wochentag: "Sonntag",
+    name: "Hochzeit",
+    start: "15:00",
+    ende: "18:00",
+  },
+  {
+    id: "termin-9",
+    wochentag: "Sonntag",
+    name: "Hochzeit",
+    start: "11:00",
+    ende: "16:00",
+  },
+];
+
+const tage = [
+  "Montag",
+  "Dienstag",
+  "Mittwoch",
+  "Donnerstag",
+  "Freitag",
+  "Samstag",
+  "Sonntag",
+];
+
+const grid = document.getElementById("grid-container");
+
+termine.forEach((termin) => {
+  const index = tage.indexOf(termin.wochentag);
+  if (index === -1) return;
+
+  // Vorhandene Spalte holen: Montag ist Grid-Spalte 2
+  const column = grid.querySelector(
+    `.day-column[style*="grid-column: ${index + 2}"]`,
+  );
+
+  if (!column) {
+    console.error(`Keine vorhandene Spalte für ${termin.wochentag}`);
+    return;
+  }
+
+  const element = document.createElement("div");
+  element.className = "termin";
+  element.id = termin.id;
+  element.textContent = termin.name;
+
+  column.appendChild(element);
+  positionTermin(element, termin.start, termin.ende);
+});

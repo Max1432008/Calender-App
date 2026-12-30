@@ -67,6 +67,19 @@ todayButton.addEventListener("animationend", () => {
 
 //!     Month LOOK       */
 
+async function selectMonthYear(year, month) {
+  JAHR = year;
+  MONAT = month;
+
+  // Die Woche anzeigen, in der der erste Tag des gewählten Monats liegt
+  selectedWeekDate = new Date(year, month - 1, 1);
+  WEEK = getCalendarWeek(selectedWeekDate);
+
+  current_YEAR_and_MONTH(JAHR, MONAT);
+  create_week_headline();
+  await create_calendar_week();
+}
+
 const monthScroll = document.getElementById("month-scroll");
 
 function createMonthOptions() {
@@ -85,7 +98,6 @@ function createMonthOptions() {
       // JavaScript-Monate zählen von 0 bis 11.
       const selectedMonth = index + 1;
       MONAT = index + 1; // MONAT zählt von 1 bis 12
-      updateMonthTitle(JAHR, MONAT);
       await create_calender_day();
 
       console.log("Ausgewählter Monat:", selectedMonth, name);
@@ -281,8 +293,6 @@ function positionTermin(element, start, end) {
   element.style.height = `${endMinutes - startMinutes}px`;
 }
 
-//! positionTermin(document.querySelector("#Hochzeit"), "15:00", "18:00");
-
 // GET EVENT DATA
 function sortEventsByTime(events) {
   return events.sort((a, b) => new Date(a.day_start) - new Date(b.day_start));
@@ -326,72 +336,6 @@ function getMonday(date) {
   return monday;
 }
 
-const termine = [
-  {
-    id: "termin-1",
-    wochentag: "Montag",
-    name: "Zahnarzt",
-    start: "15:00",
-    ende: "18:00",
-  },
-  {
-    id: "termin-2",
-    wochentag: "Montag",
-    name: "Montag",
-    start: "09:00",
-    ende: "10:00",
-  },
-  {
-    id: "termin-3",
-    wochentag: "Dienstag",
-    name: "Zahnarzt",
-    start: "15:00",
-    ende: "18:00",
-  },
-  {
-    id: "termin-4",
-    wochentag: "Mittwoch",
-    name: "Zahnarzt",
-    start: "15:00",
-    ende: "18:00",
-  },
-  {
-    id: "termin-5",
-    wochentag: "Donnerstag",
-    name: "Zahnarzt",
-    start: "15:00",
-    ende: "18:00",
-  },
-  {
-    id: "termin-6",
-    wochentag: "Freitag",
-    name: "Hochzeit",
-    start: "15:00",
-    ende: "18:00",
-  },
-  {
-    id: "termin-7",
-    wochentag: "Samstag",
-    name: "Hochzeit",
-    start: "10:00",
-    ende: "18:00",
-  },
-  {
-    id: "termin-8",
-    wochentag: "Sonntag",
-    name: "Hochzeit",
-    start: "15:00",
-    ende: "18:00",
-  },
-  {
-    id: "termin-9",
-    wochentag: "Sonntag",
-    name: "Hochzeit",
-    start: "11:00",
-    ende: "16:00",
-  },
-];
-
 const tage = [
   "Montag",
   "Dienstag",
@@ -422,8 +366,10 @@ function positionTermin(element, start, end) {
   element.style.height = `${endMinutes - startMinutes}px`;
 }
 
+//!!
 async function create_calendar_week() {
   await loadEvents();
+  create_week_headline();
 
   const monday = getMonday(selectedWeekDate);
   const weekGrid = document.querySelector("#grid-container .week-grid");
@@ -471,6 +417,14 @@ async function create_calendar_week() {
       element.className = "termin";
       element.id = `termin-${event.id}`;
       element.textContent = event.title;
+
+      const farbe = calendarColors.find(
+        (color) => color.name.trim() === String(event.color ?? "").trim(),
+      );
+
+      if (farbe) {
+        element.style.setProperty("--kalender-farbe", `var(${farbe.var})`);
+      }
 
       const startzeit = event.day_start.slice(11, 16);
       const endzeit = event.day_end.slice(11, 16);
@@ -535,6 +489,28 @@ todayButton.addEventListener("click", () => {
   today_week();
 });
 
+function create_week_headline() {
+  const container = document.querySelector(".grid-container-weekDays");
+
+  const monday = getMonday(selectedWeekDate);
+  container.replaceChildren();
+
+  for (let i = 0; i < 7; i++) {
+    const datum = new Date(monday);
+    datum.setDate(monday.getDate() + i);
+
+    const weekDay = document.createElement("div");
+    weekDay.className = "Week-day";
+    weekDay.textContent = datum.toLocaleDateString("de-DE", {
+      weekday: "short",
+      day: "numeric",
+    });
+
+    container.appendChild(weekDay);
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   create_calendar_week();
+  create_week_headline();
 });

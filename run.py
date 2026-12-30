@@ -67,6 +67,23 @@ def Week_look():
     return render_template("week-look.html")
 
 
+@app.route("/year-look")
+def Year_look():
+    db_session = Session()
+
+    user_id = session.get("user_id")
+
+    if user_id is None:
+        return redirect(url_for("index"))
+    user = db_session.query(User).filter_by(id=user_id).first()
+
+    if user is None:
+        session.clear()
+        return redirect(url_for("index"))
+
+    return render_template("year-look.html")
+
+
 @app.route("/service-worker.js")
 def service_worker():
     return send_from_directory("static/js", "service-worker.js")

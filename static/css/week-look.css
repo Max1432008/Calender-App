@@ -9,6 +9,7 @@
 .day-column {
   grid-column: 2;
   position: relative; /* für später absolut positionierte Events */
+  min-height: 1440px;
 }
 
 .hour-line {
@@ -33,6 +34,7 @@
 }
 
 .termin:hover {
+  z-index: 3;
   transform: scale(1.02);
   background: color-mix(
     in srgb,
@@ -48,6 +50,8 @@
 .termin {
   position: absolute;
   width: 85%;
+  left: 4px;
+  right: 4px;
   border-radius: 5px;
   padding: 8px;
   font-size: 1.2rem;
@@ -66,12 +70,12 @@
 }
 
 #Zahnarzt {
-  top: 30px; /* Start */
+  top: 40px; /* Start */
   height: 70px; /* Dauer */
 }
 
 #Montag {
-  top: 200px; /* Start */
+  top: 190px; /* Start */
   height: 700px; /* Dauer */
 }
 

@@ -65,56 +65,6 @@ todayButton.addEventListener("animationend", () => {
 //*
 //*
 
-// --- Event Listener: Button ---
-
-//!!!       ––––––––
-
-function changeWeek(offset) {
-  selectedWeekDate.setDate(selectedWeekDate.getDate() + offset * 7);
-  WEEK = getCalendarWeek(selectedWeekDate);
-  JAHR = selectedWeekDate.getFullYear();
-  MONAT = selectedWeekDate.getMonth() + 1;
-
-  current_YEAR_and_MONTH(JAHR, MONAT);
-}
-
-function next_week() {
-  changeWeek(1);
-}
-
-function prev_week() {
-  changeWeek(-1);
-}
-
-function today_week() {
-  selectedWeekDate = getWeekStart(new Date());
-  WEEK = getCalendarWeek(selectedWeekDate);
-  JAHR = selectedWeekDate.getFullYear();
-  MONAT = selectedWeekDate.getMonth() + 1;
-  current_YEAR_and_MONTH(JAHR, MONAT);
-}
-
-prevMonthButton.addEventListener("click", () => {
-  // Zur vorherigen Woche wechseln
-  prevMonthButton.classList.add("nav-button-moveLeft");
-
-  prev_week();
-});
-
-nextMonthButton.addEventListener("click", () => {
-  // Zur nächsten Woche wechseln
-  nextMonthButton.classList.add("nav-button-moveRight");
-
-  next_week();
-});
-
-todayButton.addEventListener("click", () => {
-  // Zur aktuellen Woche zurückkehren
-  todayButton.classList.add("nav-button-moveToday");
-
-  today_week();
-});
-
 //!     Month LOOK       */
 
 const monthScroll = document.getElementById("month-scroll");
@@ -366,67 +316,15 @@ async function loadEvents() {
   console.log("EVENTS GELADEN:", events);
 }
 
-async function create_calender_day() {
-  start = 0;
-  week_count = 0;
+function getMonday(date) {
+  const monday = new Date(date);
+  monday.setHours(0, 0, 0, 0);
 
-  let { tage: max_month_days, firstDay } = getDaysInMonth(JAHR, MONAT);
+  const tageSeitMontag = (monday.getDay() + 6) % 7;
+  monday.setDate(monday.getDate() - tageSeitMontag);
 
-  const grid = document.getElementById("grid-container");
-
-  while (grid.children.length > 0) {
-    grid.removeChild(grid.lastElementChild);
-  }
-
-  while (start < firstDay) {
-    const placeholder = document.createElement("div");
-    placeholder.classList.add("empty-day");
-    grid.appendChild(placeholder);
-    start += 1;
-  }
-
-  while (month_count <= max_month_days - 1) {
-    month_count += 1;
-
-    const template = document.getElementById("calender-day");
-    const klon = template.content.cloneNode(true);
-
-    const container_calender = klon.querySelector(".container-calender");
-
-    const calender_day = container_calender.querySelector(".date-headline");
-
-    calender_day.textContent = month_count;
-
-    const WochenendPosition = (firstDay + month_count - 1) % 7;
-
-    if (WochenendPosition == 5 || WochenendPosition == 6) {
-      container_calender.style.backgroundColor = "var(--border-weekend)";
-    }
-
-    if (month_count == DAY && MONAT == TODAY_MONAT && JAHR == TODAY_JAHR) {
-      container_calender.style.backgroundColor = "var(--today-bg)";
-      container_calender.style.border = "1px solid var(--today-border)";
-    }
-
-    grid.appendChild(klon);
-
-    await renderEventsForDay(
-      container_calender,
-      JAHR,
-      MONAT,
-      month_count,
-      events,
-    );
-  }
-  document.querySelector(".scroll-calender-day").scrollTop = 0;
+  return monday;
 }
-
-async function initCalendar() {
-  await loadEvents();
-  await create_calender_day();
-}
-
-// ! CHAT
 
 const termine = [
   {
@@ -504,27 +402,139 @@ const tage = [
   "Sonntag",
 ];
 
-const grid = document.getElementById("grid-container");
+function dateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
-termine.forEach((termin) => {
-  const index = tage.indexOf(termin.wochentag);
-  if (index === -1) return;
+function positionTermin(element, start, end) {
+  const toMinutes = (time) => {
+    const [hours, minutes] = time.split(":").map(Number);
+    return hours * 60 + minutes;
+  };
 
-  // Vorhandene Spalte holen: Montag ist Grid-Spalte 2
-  const column = grid.querySelector(
-    `.day-column[style*="grid-column: ${index + 2}"]`,
-  );
+  const startMinutes = toMinutes(start);
+  const endMinutes = toMinutes(end);
 
-  if (!column) {
-    console.error(`Keine vorhandene Spalte für ${termin.wochentag}`);
+  element.style.top = `${startMinutes}px`;
+  element.style.height = `${endMinutes - startMinutes}px`;
+}
+
+async function create_calendar_week() {
+  await loadEvents();
+
+  const monday = getMonday(selectedWeekDate);
+  const weekGrid = document.querySelector("#grid-container .week-grid");
+
+  if (!weekGrid) {
+    console.error("Das Element .week-grid wurde nicht gefunden.");
     return;
   }
 
-  const element = document.createElement("div");
-  element.className = "termin";
-  element.id = termin.id;
-  element.textContent = termin.name;
+  const columns = weekGrid.querySelectorAll(".day-column");
 
-  column.appendChild(element);
-  positionTermin(element, termin.start, termin.ende);
+  for (let i = 0; i < 7; i++) {
+    const datum = new Date(monday);
+    datum.setDate(monday.getDate() + i);
+
+    const column = columns[i];
+    if (!column) continue;
+
+    // Alte Termine dieser Spalte entfernen, Spalte selbst behalten
+    column.replaceChildren();
+    column.dataset.date = dateKey(datum);
+
+    const passendeEvents = events.filter((event) => {
+      // Das API-Datum hat das Format "YYYY-MM-DDT00:00:00"
+      const start = new Date(event.day_start);
+      const ende = new Date(event.day_end || event.day_start);
+      const tag = new Date(datum);
+
+      start.setHours(0, 0, 0, 0);
+      ende.setHours(0, 0, 0, 0);
+      tag.setHours(0, 0, 0, 0);
+
+      if (event.repeat === "Jährlich") {
+        return (
+          start.getMonth() === datum.getMonth() &&
+          start.getDate() === datum.getDate()
+        );
+      }
+
+      return datum >= start && datum <= ende;
+    });
+
+    passendeEvents.forEach((event) => {
+      const element = document.createElement("div");
+      element.className = "termin";
+      element.id = `termin-${event.id}`;
+      element.textContent = event.title;
+
+      const startzeit = event.day_start.slice(11, 16);
+      const endzeit = event.day_end.slice(11, 16);
+
+      positionTermin(element, startzeit, endzeit);
+
+      column.appendChild(element);
+    });
+  }
+}
+
+// --- Event Listener: Button ---
+
+//!!!       ––––––––
+
+async function changeWeek(offset) {
+  selectedWeekDate.setDate(selectedWeekDate.getDate() + offset * 7);
+  WEEK = getCalendarWeek(selectedWeekDate);
+  JAHR = selectedWeekDate.getFullYear();
+  MONAT = selectedWeekDate.getMonth() + 1;
+
+  current_YEAR_and_MONTH(JAHR, MONAT);
+  await create_calendar_week();
+}
+
+function next_week() {
+  changeWeek(1);
+}
+
+function prev_week() {
+  changeWeek(-1);
+}
+
+async function today_week() {
+  selectedWeekDate = getWeekStart(new Date());
+  WEEK = getCalendarWeek(selectedWeekDate);
+  JAHR = selectedWeekDate.getFullYear();
+  MONAT = selectedWeekDate.getMonth() + 1;
+  current_YEAR_and_MONTH(JAHR, MONAT);
+
+  await create_calendar_week();
+}
+
+prevMonthButton.addEventListener("click", () => {
+  // Zur vorherigen Woche wechseln
+  prevMonthButton.classList.add("nav-button-moveLeft");
+
+  prev_week();
+});
+
+nextMonthButton.addEventListener("click", () => {
+  // Zur nächsten Woche wechseln
+  nextMonthButton.classList.add("nav-button-moveRight");
+
+  next_week();
+});
+
+todayButton.addEventListener("click", () => {
+  // Zur aktuellen Woche zurückkehren
+  todayButton.classList.add("nav-button-moveToday");
+
+  today_week();
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  create_calendar_week();
 });

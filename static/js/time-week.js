@@ -277,10 +277,12 @@ document.addEventListener("DOMContentLoaded", () => {
 //! Postion Termin
 
 function positionTermin(element, start, end) {
-  if (!element) {
-    console.error(`Kein Element mit der ID "${id}" gefunden`);
-    return;
-  }
+  const weekGrid = element.closest(".week-grid");
+  const hourHeight = Number.parseFloat(
+    getComputedStyle(weekGrid).getPropertyValue("--hour-height"),
+  );
+  const pixelsPerMinute = hourHeight / 60;
+
   const toMinutes = (time) => {
     const [hours, minutes] = time.split(":").map(Number);
     return hours * 60 + minutes;
@@ -289,9 +291,19 @@ function positionTermin(element, start, end) {
   const startMinutes = toMinutes(start);
   const endMinutes = toMinutes(end);
 
-  element.style.top = `${startMinutes}px`;
-  element.style.height = `${endMinutes - startMinutes}px`;
+  element.style.top = `${startMinutes * pixelsPerMinute}px`;
+  element.style.height = `${(endMinutes - startMinutes) * pixelsPerMinute}px`;
 }
+
+const regler = document.getElementById("size-week-range");
+
+regler.addEventListener("input", () => {
+  weekGrid.style.setProperty("--hour-height", `${regler.value}px`);
+
+  weekGrid.querySelectorAll(".termin").forEach((element) => {
+    positionTermin(element, element.dataset.start, element.dataset.end);
+  });
+});
 
 // GET EVENT DATA
 function sortEventsByTime(events) {
@@ -353,19 +365,6 @@ function dateKey(date) {
   return `${year}-${month}-${day}`;
 }
 
-function positionTermin(element, start, end) {
-  const toMinutes = (time) => {
-    const [hours, minutes] = time.split(":").map(Number);
-    return hours * 60 + minutes;
-  };
-
-  const startMinutes = toMinutes(start);
-  const endMinutes = toMinutes(end);
-
-  element.style.top = `${startMinutes}px`;
-  element.style.height = `${endMinutes - startMinutes}px`;
-}
-
 //!!
 async function create_calendar_week() {
   await loadEvents();
@@ -387,6 +386,10 @@ async function create_calendar_week() {
 
     const column = columns[i];
     if (!column) continue;
+
+    if (i == 5 || i == 6) {
+      column.style.backgroundColor = "var(--border-weekend)";
+    }
 
     // Alte Termine dieser Spalte entfernen, Spalte selbst behalten
     column.replaceChildren();
@@ -425,13 +428,15 @@ async function create_calendar_week() {
       if (farbe) {
         element.style.setProperty("--kalender-farbe", `var(${farbe.var})`);
       }
+      column.appendChild(element);
 
       const startzeit = event.day_start.slice(11, 16);
       const endzeit = event.day_end.slice(11, 16);
 
-      positionTermin(element, startzeit, endzeit);
+      element.dataset.start = startzeit;
+      element.dataset.end = endzeit;
 
-      column.appendChild(element);
+      positionTermin(element, startzeit, endzeit);
     });
   }
 }

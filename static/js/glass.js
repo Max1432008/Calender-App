@@ -125,7 +125,8 @@
   }
 
   // --- ab hier: Glas an Elemente hängen ---
-  const SEL = '.glass,[id^="glass"]';
+  const SEL =
+    '.glass:not([data-glass-no-bounce]), [id^="glass"]:not([data-glass-no-bounce])';
   const REFRAKTION = 60; // Stärke der Lichtbrechung (größer = stärker)
   const NS = "http://www.w3.org/2000/svg";
   // Brechung geht nur in Chrome/Edge. Safari bekommt Milchglas mit Glanz.

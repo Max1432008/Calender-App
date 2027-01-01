@@ -157,7 +157,7 @@
           </div>
 
           <div class="calender-look glass">
-            <button id="day-view">Tag</button
+            <button id="day-view">Startseite</button
             ><button id="week-view">Woche</button
             ><button id="month-view">Monat</button
             ><button id="year-view">Jahr</button>
@@ -196,6 +196,18 @@
             </div>
           </div>
           <div class="nav-buttons">
+            <div class="size-container">
+              <input
+                class="glass"
+                id="size-week-range"
+                type="range"
+                min="37"
+                max="100"
+                value="37"
+                data-glass-no-bounce
+                aria-label="Höhe einer Kalenderstunde"
+              />
+            </div>
             <button id="prev-month" class="nav-button glass">
               <img src="/static/img/links_pfeil.svg" alt="" />
             </button>
@@ -207,15 +219,7 @@
         </div>
 
         <div class="scroll-calender-day">
-          <div class="grid-container-weekDays">
-            <div class="Week-day">Montag</div>
-            <div class="Week-day">Dienstag</div>
-            <div class="Week-day">Mittwoch</div>
-            <div class="Week-day">Donnerstag</div>
-            <div class="Week-day">Freitag</div>
-            <div class="Week-day">Samstag</div>
-            <div class="Week-day">Sonntag</div>
-          </div>
+          <div class="grid-container-weekDays"></div>
           <div class="grid-container" id="grid-container">
             <div class="week-grid">
               <!-- Montag-->
@@ -250,8 +254,10 @@
     <!--*-->
 
     <template id="day-column-template">
-      <div class="day-column">
-        <div class="termin"></div>
+      <div class="termin">
+        <span class="termin-titel">Zahnarzt</span>
+        <span class="termin-start">15:00</span>
+        <span class="termin-ende">16:00</span>
       </div>
     </template>
 

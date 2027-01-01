@@ -9,7 +9,6 @@
 .day-column {
   grid-column: 2;
   position: relative; /* für später absolut positionierte Events */
-  min-height: 1440px;
 }
 
 .hour-line {
@@ -41,15 +40,20 @@
     var(--kalender-farbe, var(--entry-14)) 21%,
     transparent
   );
-  border-left: 4px solid var(--entry-14);
+  border-left: 4px solid var(--kalender-farbe, var(--entry-14));
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
   box-shadow: var(--glass-shadow);
 }
 
 .termin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
+  box-sizing: border-box;
+
   position: absolute;
-  width: 85%;
+  width: calc(85%);
   left: 4px;
   right: 4px;
   border-radius: 5px;
@@ -65,30 +69,38 @@
     var(--kalender-farbe, var(--entry-14)) 20%,
     transparent
   );
-  border-left: 4px solid var(--entry-14);
+  border-left: 4px solid var(--kalender-farbe, var(--entry-14));
   color: var(--text-primary);
 }
 
-#Zahnarzt {
-  top: 40px; /* Start */
-  height: 70px; /* Dauer */
+.termin-titel {
+  grid-column: 1;
+  grid-row: 1 / 4;
+  overflow-wrap: anywhere;
 }
 
-#Montag {
-  top: 190px; /* Start */
-  height: 700px; /* Dauer */
+.termin-start {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
 }
 
-#Hochzeit {
-  top: 600px; /* 10:00 Uhr */
-  height: 120px;
+.termin-ende {
+  grid-column: 2;
+  grid-row: 3;
+  align-self: end;
+  text-align: right;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
 }
 
 .grid-container-weekDays {
   display: grid;
   box-sizing: border-box;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  width: 100%;
+  width: 180%;
   margin: 0;
   padding-left: 60px;
   column-gap: 0;
@@ -105,10 +117,98 @@
 }
 
 .week-grid {
+  --hour-height: 37px;
   display: grid;
   grid-template-columns: 60px repeat(7, minmax(0, 1fr));
-  grid-template-rows: repeat(24, 60px);
+  grid-template-rows: repeat(24, var(--hour-height));
   width: 100%;
+}
+
+.nav-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: row;
+}
+
+.size-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-right: 20px;
+}
+
+.size-button {
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 2rem;
+  color: var(--text-primary);
+  height: 45px;
+  width: 45px;
+}
+
+#size-week-range {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 100px;
+  height: 45px;
+  padding: 0 14px;
+  border-radius: 24px;
+  cursor: pointer;
+}
+
+#size-week-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+#size-week-range::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 50%;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.9),
+    rgba(255, 255, 255, 0.38)
+  );
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.35),
+    inset 0 1px 2px rgba(255, 255, 255, 0.65);
+}
+
+#size-week-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+#size-week-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 50%;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.9),
+    rgba(255, 255, 255, 0.38)
+  );
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.35),
+    inset 0 1px 2px rgba(255, 255, 255, 0.65);
+}
+
+#size-week-range:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 3px;
 }
 
 @media (min-width: 1300px) {

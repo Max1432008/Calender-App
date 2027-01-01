@@ -8,6 +8,33 @@ let MONAT = DATE.getMonth() + 1;
 let events = [];
 let week_count = 0;
 
+//!! save lokal storage
+
+let storageKey;
+let selectedCalendarDate;
+
+async function initializeCalendarDate() {
+  const user = await get_user_data();
+
+  storageKey = `calendar:selectedDate:${user.id}`;
+
+  const gespeichert = localStorage.getItem(storageKey);
+
+  if (gespeichert) {
+    const [jahr, monat, tag] = gespeichert.split("-").map(Number);
+    selectedCalendarDate = new Date(jahr, monat - 1, tag);
+  } else {
+    selectedCalendarDate = new Date();
+  }
+}
+
+function saveSelectedDate(date) {
+  selectedCalendarDate = new Date(date);
+  localStorage.setItem(storageKey, dateKey(selectedCalendarDate));
+}
+
+//!
+
 function getCalendarWeek(datum) {
   const date = new Date(datum);
 
@@ -67,6 +94,19 @@ todayButton.addEventListener("animationend", () => {
 
 //!     Month LOOK       */
 
+async function selectMonthYear(year, month) {
+  JAHR = year;
+  MONAT = month;
+
+  // Die Woche anzeigen, in der der erste Tag des gewählten Monats liegt
+  selectedWeekDate = new Date(year, month - 1, 1);
+  WEEK = getCalendarWeek(selectedWeekDate);
+
+  current_YEAR_and_MONTH(JAHR, MONAT);
+  create_week_headline();
+  await create_calendar_week();
+}
+
 const monthScroll = document.getElementById("month-scroll");
 
 function createMonthOptions() {
@@ -85,7 +125,6 @@ function createMonthOptions() {
       // JavaScript-Monate zählen von 0 bis 11.
       const selectedMonth = index + 1;
       MONAT = index + 1; // MONAT zählt von 1 bis 12
-      updateMonthTitle(JAHR, MONAT);
       await create_calender_day();
 
       console.log("Ausgewählter Monat:", selectedMonth, name);
@@ -265,10 +304,12 @@ document.addEventListener("DOMContentLoaded", () => {
 //! Postion Termin
 
 function positionTermin(element, start, end) {
-  if (!element) {
-    console.error(`Kein Element mit der ID "${id}" gefunden`);
-    return;
-  }
+  const weekGrid = element.closest(".week-grid");
+  const hourHeight = Number.parseFloat(
+    getComputedStyle(weekGrid).getPropertyValue("--hour-height"),
+  );
+  const pixelsPerMinute = hourHeight / 60;
+
   const toMinutes = (time) => {
     const [hours, minutes] = time.split(":").map(Number);
     return hours * 60 + minutes;
@@ -277,11 +318,19 @@ function positionTermin(element, start, end) {
   const startMinutes = toMinutes(start);
   const endMinutes = toMinutes(end);
 
-  element.style.top = `${startMinutes}px`;
-  element.style.height = `${endMinutes - startMinutes}px`;
+  element.style.top = `${startMinutes * pixelsPerMinute}px`;
+  element.style.height = `${(endMinutes - startMinutes) * pixelsPerMinute}px`;
 }
 
-//! positionTermin(document.querySelector("#Hochzeit"), "15:00", "18:00");
+const regler = document.getElementById("size-week-range");
+
+regler.addEventListener("input", () => {
+  weekGrid.style.setProperty("--hour-height", `${regler.value}px`);
+
+  weekGrid.querySelectorAll(".termin").forEach((element) => {
+    positionTermin(element, element.dataset.start, element.dataset.end);
+  });
+});
 
 // GET EVENT DATA
 function sortEventsByTime(events) {
@@ -326,72 +375,6 @@ function getMonday(date) {
   return monday;
 }
 
-const termine = [
-  {
-    id: "termin-1",
-    wochentag: "Montag",
-    name: "Zahnarzt",
-    start: "15:00",
-    ende: "18:00",
-  },
-  {
-    id: "termin-2",
-    wochentag: "Montag",
-    name: "Montag",
-    start: "09:00",
-    ende: "10:00",
-  },
-  {
-    id: "termin-3",
-    wochentag: "Dienstag",
-    name: "Zahnarzt",
-    start: "15:00",
-    ende: "18:00",
-  },
-  {
-    id: "termin-4",
-    wochentag: "Mittwoch",
-    name: "Zahnarzt",
-    start: "15:00",
-    ende: "18:00",
-  },
-  {
-    id: "termin-5",
-    wochentag: "Donnerstag",
-    name: "Zahnarzt",
-    start: "15:00",
-    ende: "18:00",
-  },
-  {
-    id: "termin-6",
-    wochentag: "Freitag",
-    name: "Hochzeit",
-    start: "15:00",
-    ende: "18:00",
-  },
-  {
-    id: "termin-7",
-    wochentag: "Samstag",
-    name: "Hochzeit",
-    start: "10:00",
-    ende: "18:00",
-  },
-  {
-    id: "termin-8",
-    wochentag: "Sonntag",
-    name: "Hochzeit",
-    start: "15:00",
-    ende: "18:00",
-  },
-  {
-    id: "termin-9",
-    wochentag: "Sonntag",
-    name: "Hochzeit",
-    start: "11:00",
-    ende: "16:00",
-  },
-];
-
 const tage = [
   "Montag",
   "Dienstag",
@@ -409,21 +392,10 @@ function dateKey(date) {
   return `${year}-${month}-${day}`;
 }
 
-function positionTermin(element, start, end) {
-  const toMinutes = (time) => {
-    const [hours, minutes] = time.split(":").map(Number);
-    return hours * 60 + minutes;
-  };
-
-  const startMinutes = toMinutes(start);
-  const endMinutes = toMinutes(end);
-
-  element.style.top = `${startMinutes}px`;
-  element.style.height = `${endMinutes - startMinutes}px`;
-}
-
+//!!
 async function create_calendar_week() {
   await loadEvents();
+  create_week_headline();
 
   const monday = getMonday(selectedWeekDate);
   const weekGrid = document.querySelector("#grid-container .week-grid");
@@ -441,6 +413,10 @@ async function create_calendar_week() {
 
     const column = columns[i];
     if (!column) continue;
+
+    if (i == 5 || i == 6) {
+      column.style.backgroundColor = "var(--border-weekend)";
+    }
 
     // Alte Termine dieser Spalte entfernen, Spalte selbst behalten
     column.replaceChildren();
@@ -470,14 +446,36 @@ async function create_calendar_week() {
       const element = document.createElement("div");
       element.className = "termin";
       element.id = `termin-${event.id}`;
-      element.textContent = event.title;
+
+      const farbe = calendarColors.find(
+        (color) => color.name.trim() === String(event.color ?? "").trim(),
+      );
+
+      if (farbe) {
+        element.style.setProperty("--kalender-farbe", `var(${farbe.var})`);
+      }
 
       const startzeit = event.day_start.slice(11, 16);
       const endzeit = event.day_end.slice(11, 16);
 
-      positionTermin(element, startzeit, endzeit);
+      const titel = document.createElement("span");
+      titel.className = "termin-titel";
+      titel.textContent = event.title;
 
+      const start = document.createElement("span");
+      start.className = "termin-start";
+      start.textContent = startzeit;
+
+      const ende = document.createElement("span");
+      ende.className = "termin-ende";
+      ende.textContent = endzeit;
+
+      element.append(titel, start, ende);
       column.appendChild(element);
+
+      element.dataset.start = startzeit;
+      element.dataset.end = endzeit;
+      positionTermin(element, startzeit, endzeit);
     });
   }
 }
@@ -492,6 +490,7 @@ async function changeWeek(offset) {
   JAHR = selectedWeekDate.getFullYear();
   MONAT = selectedWeekDate.getMonth() + 1;
 
+  saveSelectedDate(selectedWeekDate);
   current_YEAR_and_MONTH(JAHR, MONAT);
   await create_calendar_week();
 }
@@ -535,6 +534,33 @@ todayButton.addEventListener("click", () => {
   today_week();
 });
 
-document.addEventListener("DOMContentLoaded", () => {
-  create_calendar_week();
+function create_week_headline() {
+  const container = document.querySelector(".grid-container-weekDays");
+
+  const monday = getMonday(selectedWeekDate);
+  container.replaceChildren();
+
+  for (let i = 0; i < 7; i++) {
+    const datum = new Date(monday);
+    datum.setDate(monday.getDate() + i);
+
+    const weekDay = document.createElement("div");
+    weekDay.className = "Week-day";
+    weekDay.textContent = datum.toLocaleDateString("de-DE", {
+      weekday: "short",
+      day: "numeric",
+    });
+
+    container.appendChild(weekDay);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  await initializeCalendarDate();
+
+  selectedWeekDate = getWeekStart(selectedCalendarDate);
+  JAHR = selectedCalendarDate.getFullYear();
+  MONAT = selectedCalendarDate.getMonth() + 1;
+
+  await create_calendar_week();
 });

@@ -8,6 +8,33 @@ let MONAT = DATE.getMonth() + 1;
 let events = [];
 let week_count = 0;
 
+//!! save lokal storage
+
+let storageKey;
+let selectedCalendarDate;
+
+async function initializeCalendarDate() {
+  const user = await get_user_data();
+
+  storageKey = `calendar:selectedDate:${user.id}`;
+
+  const gespeichert = localStorage.getItem(storageKey);
+
+  if (gespeichert) {
+    const [jahr, monat, tag] = gespeichert.split("-").map(Number);
+    selectedCalendarDate = new Date(jahr, monat - 1, tag);
+  } else {
+    selectedCalendarDate = new Date();
+  }
+}
+
+function saveSelectedDate(date) {
+  selectedCalendarDate = new Date(date);
+  localStorage.setItem(storageKey, dateKey(selectedCalendarDate));
+}
+
+//!
+
 function getCalendarWeek(datum) {
   const date = new Date(datum);
 
@@ -419,7 +446,6 @@ async function create_calendar_week() {
       const element = document.createElement("div");
       element.className = "termin";
       element.id = `termin-${event.id}`;
-      element.textContent = event.title;
 
       const farbe = calendarColors.find(
         (color) => color.name.trim() === String(event.color ?? "").trim(),
@@ -428,14 +454,27 @@ async function create_calendar_week() {
       if (farbe) {
         element.style.setProperty("--kalender-farbe", `var(${farbe.var})`);
       }
-      column.appendChild(element);
 
       const startzeit = event.day_start.slice(11, 16);
       const endzeit = event.day_end.slice(11, 16);
 
+      const titel = document.createElement("span");
+      titel.className = "termin-titel";
+      titel.textContent = event.title;
+
+      const start = document.createElement("span");
+      start.className = "termin-start";
+      start.textContent = startzeit;
+
+      const ende = document.createElement("span");
+      ende.className = "termin-ende";
+      ende.textContent = endzeit;
+
+      element.append(titel, start, ende);
+      column.appendChild(element);
+
       element.dataset.start = startzeit;
       element.dataset.end = endzeit;
-
       positionTermin(element, startzeit, endzeit);
     });
   }
@@ -451,6 +490,7 @@ async function changeWeek(offset) {
   JAHR = selectedWeekDate.getFullYear();
   MONAT = selectedWeekDate.getMonth() + 1;
 
+  saveSelectedDate(selectedWeekDate);
   current_YEAR_and_MONTH(JAHR, MONAT);
   await create_calendar_week();
 }
@@ -515,7 +555,12 @@ function create_week_headline() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  create_calendar_week();
-  create_week_headline();
+document.addEventListener("DOMContentLoaded", async () => {
+  await initializeCalendarDate();
+
+  selectedWeekDate = getWeekStart(selectedCalendarDate);
+  JAHR = selectedCalendarDate.getFullYear();
+  MONAT = selectedCalendarDate.getMonth() + 1;
+
+  await create_calendar_week();
 });

@@ -196,16 +196,18 @@
             </div>
           </div>
           <div class="nav-buttons">
-            <input
-              class="glass"
-              id="size-week-range"
-              type="range"
-              min="37"
-              max="100"
-              value="37"
-              data-glass-no-bounce
-              aria-label="Höhe einer Kalenderstunde"
-            />
+            <div class="size-container">
+              <input
+                class="glass"
+                id="size-week-range"
+                type="range"
+                min="37"
+                max="100"
+                value="37"
+                data-glass-no-bounce
+                aria-label="Höhe einer Kalenderstunde"
+              />
+            </div>
             <button id="prev-month" class="nav-button glass">
               <img src="/static/img/links_pfeil.svg" alt="" />
             </button>
@@ -252,8 +254,10 @@
     <!--*-->
 
     <template id="day-column-template">
-      <div class="day-column">
-        <div class="termin"></div>
+      <div class="termin">
+        <span class="termin-titel">Zahnarzt</span>
+        <span class="termin-start">15:00</span>
+        <span class="termin-ende">16:00</span>
       </div>
     </template>
 
